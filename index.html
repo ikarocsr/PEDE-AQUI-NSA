@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PEDE AQUI – Novo Santo Antônio MT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#FF5722;--primary-dark:#E64A19;--primary-light:#FF8A65;
+  --secondary:#FFC107;--secondary-dark:#FFA000;
+  --success:#4CAF50;--danger:#F44336;--info:#2196F3;
+  --dark:#1A1A2E;--dark2:#16213E;--dark3:#0F3460;
+  --gray:#6B7280;--gray2:#9CA3AF;--gray3:#E5E7EB;--gray4:#F9FAFB;
+  --white:#FFFFFF;
+  --radius:16px;--radius-sm:10px;--radius-lg:24px;
+  --shadow:0 4px 20px rgba(0,0,0,0.12);--shadow-lg:0 8px 40px rgba(0,0,0,0.18);
+  --font:'Nunito',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font);background:#F1F5F9;}
+body{display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#1A1A2E 0%,#16213E 50%,#0F3460 100%);}
+
+/* ── PHONE FRAME ── */
+#app{
+  width:100%;max-width:430px;height:100%;max-height:932px;
+  background:#F1F5F9;border-radius:0;overflow:hidden;
+  position:relative;display:flex;flex-direction:column;
+  box-shadow:0 0 80px rgba(0,0,0,0.6);
+}
+@media(min-width:500px){#app{border-radius:40px;height:932px;}}
+
+/* ── SCREENS ── */
+.screen{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  background:#F1F5F9;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s;
+  z-index:1;overflow:hidden;
+}
+.screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none;z-index:0;}
+.screen.slide-left{transform:translateX(-100%);opacity:0;pointer-events:none;}
+
+/* ── SCROLL AREAS ── */
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:80px;}
+.scroll-area::-webkit-scrollbar{display:none;}
+
+/* ── STATUS BAR ── */
+.status-bar{height:44px;background:var(--dark);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;}
+.status-time{color:#fff;font-size:14px;font-weight:700;}
+.status-icons{display:flex;gap:6px;align-items:center;}
+.status-icons span{color:#fff;font-size:12px;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  height:72px;background:#fff;border-top:1px solid var(--gray3);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:0 8px 8px;flex-shrink:0;
+  box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 12px;border-radius:12px;border:none;background:transparent;cursor:pointer;transition:.2s;}
+.nav-btn.active{background:rgba(255,87,34,0.1);}
+.nav-btn .nav-icon{font-size:22px;}
+.nav-btn .nav-label{font-size:10px;font-weight:700;color:var(--gray2);}
+.nav-btn.active .nav-label{color:var(--primary);}
+
+/* ── HEADERS ── */
+.app-header{
+  background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+  padding:16px 20px 20px;flex-shrink:0;position:relative;overflow:hidden;
+}
+.app-header::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,0.08);border-radius:50%;}
+.app-header::after{content:'';position:absolute;bottom:-20px;left:60px;width:80px;height:80px;background:rgba(255,255,255,0.06);border-radius:50%;}
+.header-logo{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.logo-icon{width:40px;height:40px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+.logo-text{color:#fff;font-size:22px;font-weight:900;letter-spacing:-0.5px;}
+.logo-sub{color:rgba(255,255,255,0.8);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.header-greeting{color:rgba(255,255,255,0.9);font-size:13px;font-weight:600;margin-bottom:4px;}
+.header-title{color:#fff;font-size:18px;font-weight:800;}
+
+/* ── SEARCH BOX ── */
+.search-box{
+  background:#fff;border-radius:var(--radius);padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow);margin:0 20px 4px;flex-shrink:0;
+  border:2px solid transparent;transition:.2s;
+}
+.search-box:focus-within{border-color:var(--primary);}
+.search-box input{flex:1;border:none;outline:none;font-size:15px;font-family:var(--font);color:var(--dark);background:transparent;}
+.search-box input::placeholder{color:var(--gray2);}
+.search-icon{font-size:18px;color:var(--primary);}
+
+/* ── CATEGORY CHIPS ── */
+.category-chips{display:flex;gap:8px;overflow-x:auto;padding:16px 20px 0;flex-shrink:0;}
+.category-chips::-webkit-scrollbar{display:none;}
+.chip{
+  display:flex;align-items:center;gap:6px;padding:8px 14px;
+  border-radius:50px;background:#fff;border:2px solid var(--gray3);
+  font-size:13px;font-weight:700;color:var(--gray);white-space:nowrap;
+  cursor:pointer;transition:.2s;flex-shrink:0;
+}
+.chip.active,.chip:hover{background:var(--primary);border-color:var(--primary);color:#fff;}
+.chip .chip-icon{font-size:15px;}
+
+/* ── QUICK ACTIONS GRID ── */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px;}
+.quick-card{
+  background:#fff;border-radius:var(--radius-sm);padding:12px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.07);cursor:pointer;
+  transition:.2s;border:2px solid transparent;
+}
+.quick-card:hover,.quick-card:active{transform:scale(0.96);border-color:var(--primary);}
+.quick-card .qc-icon{font-size:26px;}
+.quick-card .qc-label{font-size:10px;font-weight:800;color:var(--dark);text-align:center;line-height:1.2;}
+
+/* ── SECTION TITLES ── */
+.section-title{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:12px;}
+.section-title h3{font-size:17px;font-weight:800;color:var(--dark);}
+.section-title a{font-size:13px;font-weight:700;color:var(--primary);text-decoration:none;}
+
+/* ── STORE CARDS ── */
+.stores-list{padding:0 20px;display:flex;flex-direction:column;gap:14px;}
+.store-card{
+  background:#fff;border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);cursor:pointer;transition:.2s;display:flex;flex-direction:column;
+}
+.store-card:active{transform:scale(0.98);}
+.store-img{width:100%;height:160px;object-fit:cover;background:linear-gradient(135deg,#FF8A65,#FF5722);display:flex;align-items:center;justify-content:center;font-size:50px;position:relative;flex-shrink:0;}
+.store-badge{
+  position:absolute;top:10px;left:10px;background:var(--success);
+  color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:50px;
+}
+.store-badge.closed{background:var(--danger);}
+.store-badge.delivery{background:var(--info);}
+.store-info{padding:14px;}
+.store-name{font-size:16px;font-weight:800;color:var(--dark);margin-bottom:4px;}
+.store-cat{font-size:12px;color:var(--primary);font-weight:700;margin-bottom:6px;}
+.store-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--gray);}
+.store-stars{color:var(--secondary-dark);font-weight:700;}
+.store-time{display:flex;align-items:center;gap:4px;}
+
+/* ── HORIZONTAL CARDS ── */
+.stores-row{display:flex;gap:14px;overflow-x:auto;padding:0 20px 4px;flex-shrink:0;}
+.stores-row::-webkit-scrollbar{display:none;}
+.store-card-h{
+  background:#fff;border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);cursor:pointer;flex-shrink:0;width:200px;
+  transition:.2s;
+}
+.store-card-h:active{transform:scale(0.97);}
+.store-card-h .store-img{height:120px;}
+
+/* ── STORE DETAIL ── */
+.store-hero{position:relative;height:240px;background:linear-gradient(135deg,#FF8A65,#FF5722);display:flex;align-items:center;justify-content:center;font-size:80px;flex-shrink:0;}
+.store-hero img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.hero-back{position:absolute;top:56px;left:16px;background:rgba(0,0,0,0.4);border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:#fff;backdrop-filter:blur(8px);}
+.hero-fav{position:absolute;top:56px;right:16px;background:rgba(0,0,0,0.4);border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:#fff;backdrop-filter:blur(8px);}
+.store-detail-body{background:#fff;border-radius:24px 24px 0 0;margin-top:-20px;flex:1;padding:24px 20px;overflow-y:auto;}
+.store-detail-body::-webkit-scrollbar{display:none;}
+.detail-header{margin-bottom:16px;}
+.detail-name{font-size:22px;font-weight:900;color:var(--dark);margin-bottom:4px;}
+.detail-cat{font-size:13px;color:var(--primary);font-weight:700;margin-bottom:10px;}
+.detail-rating{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.stars-display{display:flex;gap:3px;}
+.star{font-size:18px;color:#DDD;}
+.star.filled{color:var(--secondary);}
+.rating-count{font-size:13px;color:var(--gray);}
+
+/* ── ACTION BUTTONS ── */
+.action-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
+.action-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 10px;border-radius:var(--radius-sm);border:none;
+  font-size:13px;font-weight:800;cursor:pointer;transition:.2s;font-family:var(--font);
+}
+.action-btn:active{transform:scale(0.96);}
+.btn-whatsapp{background:#25D366;color:#fff;}
+.btn-call{background:#2196F3;color:#fff;}
+.btn-route{background:var(--primary);color:#fff;}
+.btn-menu{background:var(--dark);color:#fff;}
+.btn-order{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;grid-column:span 2;padding:16px;}
+.btn-full{grid-column:span 2;}
+
+/* ── INFO ROWS ── */
+.info-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray3);}
+.info-row:last-child{border-bottom:none;}
+.info-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.info-content{flex:1;}
+.info-label{font-size:11px;color:var(--gray2);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.info-value{font-size:14px;color:var(--dark);font-weight:600;}
+
+/* ── PRODUCTS GRID ── */
+.products-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:4px;}
+.product-card{background:var(--gray4);border-radius:var(--radius-sm);overflow:hidden;cursor:pointer;}
+.product-img{height:100px;background:linear-gradient(135deg,#FFB74D,#FF8A65);display:flex;align-items:center;justify-content:center;font-size:36px;}
+.product-info{padding:10px;}
+.product-name{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:4px;}
+.product-price{font-size:14px;font-weight:900;color:var(--primary);}
+
+/* ── RATING SECTION ── */
+.rating-section{background:var(--gray4);border-radius:var(--radius);padding:16px;margin-top:16px;}
+.rating-title{font-size:15px;font-weight:800;color:var(--dark);margin-bottom:12px;}
+.star-select{display:flex;gap:8px;margin-bottom:12px;}
+.star-btn{font-size:30px;color:#DDD;cursor:pointer;transition:.2s;background:none;border:none;}
+.star-btn.active{color:var(--secondary);}
+.rating-input{width:100%;border:2px solid var(--gray3);border-radius:10px;padding:10px 14px;font-size:14px;font-family:var(--font);outline:none;resize:none;background:#fff;}
+.rating-input:focus{border-color:var(--primary);}
+
+/* ── BUTTONS ── */
+.btn{padding:14px 24px;border-radius:var(--radius-sm);border:none;font-size:15px;font-weight:800;cursor:pointer;transition:.2s;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 4px 15px rgba(255,87,34,0.4);}
+.btn-secondary{background:var(--gray3);color:var(--dark);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-success{background:var(--success);color:#fff;}
+.btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary);}
+.btn-block{width:100%;}
+.btn-sm{padding:9px 16px;font-size:13px;}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:16px;}
+.form-label{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:6px;display:block;}
+.form-label .required{color:var(--danger);}
+.form-input,.form-select,.form-textarea{
+  width:100%;padding:13px 16px;border:2px solid var(--gray3);border-radius:var(--radius-sm);
+  font-size:14px;font-family:var(--font);color:var(--dark);background:#fff;
+  outline:none;transition:.2s;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-hint{font-size:11px;color:var(--gray2);margin-top:4px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:8px;}
+.checkbox-item{display:flex;align-items:center;gap:6px;background:var(--gray4);padding:8px 12px;border-radius:8px;cursor:pointer;}
+.checkbox-item input{accent-color:var(--primary);}
+.checkbox-item label{font-size:13px;font-weight:600;color:var(--dark);cursor:pointer;}
+
+/* ── UPLOAD AREA ── */
+.upload-area{
+  border:2px dashed var(--gray3);border-radius:var(--radius);
+  padding:30px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  cursor:pointer;transition:.2s;text-align:center;background:var(--gray4);
+}
+.upload-area:hover{border-color:var(--primary);background:rgba(255,87,34,0.04);}
+.upload-area .upload-icon{font-size:36px;}
+.upload-area p{font-size:14px;color:var(--gray);font-weight:600;}
+.upload-area small{font-size:12px;color:var(--gray2);}
+.upload-preview{width:100%;height:160px;object-fit:cover;border-radius:var(--radius-sm);margin-top:10px;}
+
+/* ── SPLASH ── */
+#splash{background:linear-gradient(160deg,var(--dark) 0%,var(--primary-dark) 100%);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.splash-logo{width:100px;height:100px;background:#fff;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:splashPop .6s ease-out;}
+.splash-name{font-size:42px;font-weight:900;color:#fff;letter-spacing:-1px;animation:fadeUp .6s .2s both;}
+.splash-tag{font-size:14px;color:rgba(255,255,255,0.7);font-weight:600;letter-spacing:2px;text-transform:uppercase;animation:fadeUp .6s .3s both;}
+.splash-city{font-size:13px;color:rgba(255,255,255,0.5);margin-top:4px;animation:fadeUp .6s .4s both;}
+.splash-loader{width:60px;height:4px;background:rgba(255,255,255,0.2);border-radius:50px;overflow:hidden;margin-top:40px;animation:fadeUp .6s .5s both;}
+.splash-loader-bar{height:100%;background:#fff;border-radius:50px;animation:load 2s ease-in-out forwards;}
+@keyframes load{from{width:0}to{width:100%}}
+@keyframes splashPop{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fadeUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── POPUP / MODAL ── */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,0.55);z-index:200;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.overlay.center{align-items:center;padding:20px;}
+.overlay.hidden{display:none;}
+.modal{background:#fff;border-radius:24px 24px 0 0;width:100%;max-height:90%;overflow-y:auto;padding:24px 20px 40px;}
+.modal::-webkit-scrollbar{display:none;}
+.modal.center-modal{border-radius:24px;padding:28px 24px;}
+.modal-handle{width:40px;height:4px;background:var(--gray3);border-radius:50px;margin:0 auto 20px;}
+.modal-title{font-size:20px;font-weight:900;color:var(--dark);margin-bottom:16px;}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--gray3);border:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;}
+
+/* ── BANNER POPUP ── */
+.banner-popup{
+  background:#fff;border-radius:20px;overflow:hidden;
+  width:100%;box-shadow:var(--shadow-lg);position:relative;
+}
+.banner-popup img{width:100%;max-height:300px;object-fit:cover;}
+.banner-popup-body{padding:20px;}
+.banner-popup-title{font-size:18px;font-weight:900;color:var(--dark);margin-bottom:6px;}
+.banner-popup-text{font-size:14px;color:var(--gray);line-height:1.5;}
+.banner-popup-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.5);border:none;width:32px;height:32px;border-radius:50%;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* ── ADMIN PANEL ── */
+.admin-header{background:linear-gradient(135deg,var(--dark) 0%,var(--dark3) 100%);padding:16px 20px 20px;flex-shrink:0;}
+.admin-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.admin-badge{background:var(--secondary);color:var(--dark);font-size:10px;font-weight:900;padding:3px 10px;border-radius:50px;letter-spacing:1px;text-transform:uppercase;}
+.admin-title{color:#fff;font-size:18px;font-weight:900;}
+.admin-subtitle{color:rgba(255,255,255,0.6);font-size:13px;}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:20px;}
+.stat-card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+.stat-icon{font-size:28px;margin-bottom:8px;}
+.stat-value{font-size:28px;font-weight:900;color:var(--dark);}
+.stat-label{font-size:12px;color:var(--gray);font-weight:600;}
+
+/* ── STORE LIST ADMIN ── */
+.admin-store-item{
+  background:#fff;border-radius:var(--radius);padding:16px;
+  display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow);margin-bottom:12px;
+}
+.admin-store-thumb{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#FF8A65,#FF5722);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.admin-store-info{flex:1;}
+.admin-store-name{font-size:15px;font-weight:800;color:var(--dark);margin-bottom:2px;}
+.admin-store-meta{font-size:12px;color:var(--gray);margin-bottom:8px;}
+.admin-store-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.badge{padding:4px 10px;border-radius:50px;font-size:11px;font-weight:800;}
+.badge-pending{background:#FFF3E0;color:#E65100;}
+.badge-active{background:#E8F5E9;color:#2E7D32;}
+.badge-rejected{background:#FFEBEE;color:#C62828;}
+
+/* ── TABS ── */
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--gray3);flex-shrink:0;}
+.tab{flex:1;padding:14px 8px;text-align:center;font-size:13px;font-weight:800;color:var(--gray);cursor:pointer;transition:.2s;border-bottom:3px solid transparent;margin-bottom:-2px;}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+
+/* ── REPORT CARDS ── */
+.report-card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;}
+.report-card h4{font-size:15px;font-weight:800;color:var(--dark);margin-bottom:12px;}
+.report-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.report-rank{width:24px;height:24px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.report-bar-wrap{flex:1;}
+.report-bar-label{font-size:12px;font-weight:700;color:var(--dark);margin-bottom:3px;}
+.report-bar{height:8px;background:var(--gray3);border-radius:50px;overflow:hidden;}
+.report-bar-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--primary),var(--secondary));}
+.report-val{font-size:13px;font-weight:800;color:var(--dark);flex-shrink:0;min-width:30px;text-align:right;}
+
+/* ── SUPPLIER ── */
+.supplier-header{background:linear-gradient(135deg,var(--dark3) 0%,var(--dark) 100%);padding:60px 20px 24px;flex-shrink:0;}
+.supplier-avatar{width:70px;height:70px;background:var(--primary);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:12px;}
+.supplier-store-name{color:#fff;font-size:20px;font-weight:900;margin-bottom:4px;}
+.supplier-store-meta{color:rgba(255,255,255,0.6);font-size:13px;}
+.supplier-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;background:#fff;border-bottom:1px solid var(--gray3);flex-shrink:0;}
+.supplier-nav::-webkit-scrollbar{display:none;}
+.sup-nav-btn{padding:8px 16px;border-radius:50px;font-size:13px;font-weight:700;border:2px solid var(--gray3);background:#fff;color:var(--gray);cursor:pointer;white-space:nowrap;transition:.2s;}
+.sup-nav-btn.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+
+/* ── TOAST ── */
+.toast{
+  position:absolute;top:60px;left:50%;transform:translateX(-50%);
+  background:var(--dark);color:#fff;padding:12px 20px;border-radius:50px;
+  font-size:14px;font-weight:700;white-space:nowrap;z-index:1000;
+  animation:toastIn .3s ease,toastOut .3s 2s ease forwards;box-shadow:var(--shadow-lg);
+}
+.toast.success{background:var(--success);}
+.toast.error{background:var(--danger);}
+@keyframes toastIn{from{transform:translateX(-50%) translateY(-20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;pointer-events:none}}
+
+/* ── MAP PLACEHOLDER ── */
+.map-container{background:linear-gradient(135deg,#E3F2FD,#BBDEFB);border-radius:var(--radius);padding:40px 20px;text-align:center;margin-top:12px;}
+.map-container .map-icon{font-size:48px;margin-bottom:12px;}
+.map-container p{font-size:14px;color:var(--dark3);font-weight:700;}
+.map-container small{font-size:12px;color:var(--gray);}
+
+/* ── SCHEDULE TABLE ── */
+.schedule-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.schedule-table th{text-align:left;font-size:12px;color:var(--gray2);font-weight:700;padding:6px 0;border-bottom:1px solid var(--gray3);}
+.schedule-table td{font-size:13px;padding:8px 0;border-bottom:1px solid var(--gray3);color:var(--dark);font-weight:600;}
+.schedule-table td:last-child{text-align:right;}
+
+/* ── WELCOME / ONBOARDING ── */
+#welcome{background:linear-gradient(160deg,var(--dark) 0%,var(--dark3) 100%);z-index:50;}
+.welcome-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;}
+.welcome-logo{width:90px;height:90px;background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 20px 60px rgba(0,0,0,0.3);margin-bottom:28px;}
+.welcome-title{font-size:38px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:8px;}
+.welcome-subtitle{font-size:15px;color:rgba(255,255,255,0.7);line-height:1.6;margin-bottom:40px;}
+.welcome-buttons{display:flex;flex-direction:column;gap:12px;width:100%;}
+.welcome-btn{
+  padding:16px 24px;border-radius:var(--radius-sm);border:none;font-size:16px;font-weight:800;
+  cursor:pointer;transition:.2s;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.welcome-btn:active{transform:scale(0.97);}
+.wb-consumer{background:#fff;color:var(--dark);}
+.wb-supplier{background:rgba(255,255,255,0.15);color:#fff;border:2px solid rgba(255,255,255,0.3);}
+.wb-admin{background:rgba(255,193,7,0.2);color:var(--secondary);border:2px solid rgba(255,193,7,0.3);}
+
+/* ── PAGE HEADERS ── */
+.page-header{
+  background:#fff;padding:56px 20px 16px;border-bottom:1px solid var(--gray3);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.page-back{background:var(--gray4);border:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0;}
+.page-title{font-size:18px;font-weight:800;color:var(--dark);}
+
+/* ── EMPTY STATE ── */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 30px;text-align:center;gap:12px;}
+.empty-icon{font-size:60px;}
+.empty-title{font-size:18px;font-weight:800;color:var(--dark);}
+.empty-sub{font-size:14px;color:var(--gray);line-height:1.5;}
+
+/* ── FILTER SHEET ── */
+.filter-chip{padding:8px 16px;border-radius:50px;font-size:13px;font-weight:700;border:2px solid var(--gray3);background:#fff;color:var(--gray);cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px;margin:4px;}
+.filter-chip.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+
+/* ── REVIEWS ── */
+.review-item{padding:12px 0;border-bottom:1px solid var(--gray3);}
+.review-item:last-child{border-bottom:none;}
+.review-header{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.review-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;}
+.review-name{font-size:14px;font-weight:700;color:var(--dark);}
+.review-date{font-size:11px;color:var(--gray2);}
+.review-stars{font-size:13px;color:var(--secondary);margin-bottom:4px;}
+.review-text{font-size:13px;color:var(--gray);line-height:1.5;}
+
+/* ── PRODUCT MANAGEMENT ── */
+.product-manage-card{background:#fff;border-radius:var(--radius);padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:10px;}
+.product-manage-img{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#FFB74D,#FF8A65);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.product-manage-info{flex:1;}
+.product-manage-name{font-size:14px;font-weight:800;color:var(--dark);margin-bottom:2px;}
+.product-manage-price{font-size:14px;font-weight:900;color:var(--primary);}
+.product-manage-actions{display:flex;gap:8px;}
+.icon-btn{width:34px;height:34px;border-radius:8px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:.2s;}
+.icon-btn:active{transform:scale(0.9);}
+.icon-btn-edit{background:#E3F2FD;color:#1976D2;}
+.icon-btn-del{background:#FFEBEE;color:#C62828;}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.pulse{animation:pulse 2s infinite;}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide-up{animation:slideUp .4s cubic-bezier(.4,0,.2,1);}
+
+/* ── ADMIN LOGIN ── */
+#admin-login{background:linear-gradient(160deg,var(--dark) 0%,var(--dark3) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;gap:24px;}
+.admin-login-logo{width:80px;height:80px;background:var(--secondary);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 20px 50px rgba(255,193,7,0.4);}
+.admin-login-title{color:#fff;font-size:26px;font-weight:900;text-align:center;}
+.admin-login-sub{color:rgba(255,255,255,0.6);font-size:14px;text-align:center;margin-top:-16px;}
+.admin-login-form{width:100%;}
+.admin-form-input{width:100%;padding:14px 16px;border:2px solid rgba(255,255,255,0.15);border-radius:var(--radius-sm);background:rgba(255,255,255,0.08);color:#fff;font-size:15px;font-family:var(--font);outline:none;margin-bottom:12px;}
+.admin-form-input::placeholder{color:rgba(255,255,255,0.4);}
+.admin-form-input:focus{border-color:var(--secondary);}
+
+/* ── HEADER IMAGE LOGO ── */
+.header-logo-img{width:40px;height:40px;border-radius:12px;object-fit:cover;border:2px solid rgba(255,255,255,0.3);}
+
+/* ── NOTIFICATIONS DOT ── */
+.notif-dot{width:8px;height:8px;background:var(--danger);border-radius:50%;position:absolute;top:4px;right:10px;}
+
+/* ── SCROLL PADDING ── */
+.no-bottom-nav{padding-bottom:20px;}
+/* ── BOTÃO FIXO HOME ── */
+.home-fab{
+  position:absolute;
+  bottom:90px;right:16px;
+  width:50px;height:50px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border:none;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;cursor:pointer;
+  box-shadow:0 4px 20px rgba(255,87,34,0.55);
+  z-index:50;transition:.18s;
+  animation:fabIn .4s cubic-bezier(.4,0,.2,1);
+}
+.home-fab:active{transform:scale(0.86);}
+.home-fab-no-nav{bottom:22px;}
+@keyframes fabIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════════════════════════════════
+     SPLASH SCREEN
+══════════════════════════════════════════ -->
+<div class="screen" id="splash">
+  <div class="splash-logo">🍽️</div>
+  <div class="splash-name">PEDE AQUI</div>
+  <div class="splash-tag">Alimentação Local</div>
+  <div class="splash-city">📍 Novo Santo Antônio – MT</div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     WELCOME / ONBOARDING
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="welcome">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="welcome-hero">
+    <div class="welcome-logo" id="app-logo-img">🍽️</div>
+    <div class="welcome-title">PEDE AQUI</div>
+    <div class="welcome-subtitle">Descubra restaurantes, mercados e produtores locais de Novo Santo Antônio-MT na palma da sua mão 🌿</div>
+    <div class="welcome-buttons">
+      <button class="welcome-btn wb-consumer" onclick="goConsumer()">🛍️ Sou Consumidor / Turista</button>
+      <button class="welcome-btn wb-supplier" onclick="goScreen('supplier-login')">🏪 Sou Fornecedor / Loja</button>
+      <button class="welcome-btn wb-admin" onclick="goScreen('admin-login')">🔐 Acesso Administrador</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     HOME – CONSUMIDOR
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="home">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="app-header">
+    <div class="header-logo">
+      <div class="logo-icon" id="home-logo">🍽️</div>
+      <div>
+        <div class="logo-text">PEDE AQUI</div>
+        <div class="logo-sub">Novo Santo Antônio – MT</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+        <button onclick="openBannerList()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;" title="Notificações">🔔</button>
+        <button onclick="goScreen('search')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;">🔍</button>
+      </div>
+    </div>
+    <div class="header-greeting">Olá, viajante! 👋</div>
+    <div class="header-title">O que você deseja hoje?</div>
+  </div>
+  <!-- Search -->
+  <div style="margin:16px 20px 0;">
+    <div class="search-box" onclick="goScreen('search')">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="O que você procura?" readonly>
+    </div>
+  </div>
+  <!-- Scroll -->
+  <div class="scroll-area">
+    <!-- Quick actions -->
+    <div class="quick-grid">
+      <div class="quick-card" onclick="filterCategory('Comer Agora')">
+        <div class="qc-icon">🍽️</div>
+        <div class="qc-label">Comer Agora</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Delivery')">
+        <div class="qc-icon">🛵</div>
+        <div class="qc-label">Delivery</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Café / Pão')">
+        <div class="qc-icon">☕</div>
+        <div class="qc-label">Café / Pão</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Almoço')">
+        <div class="qc-icon">🍱</div>
+        <div class="qc-label">Almoço</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Jantar')">
+        <div class="qc-icon">🌙</div>
+        <div class="qc-label">Jantar</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Produtos da Roça')">
+        <div class="qc-icon">🥬</div>
+        <div class="qc-label">Produtos da Roça</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Feira')">
+        <div class="qc-icon">🏪</div>
+        <div class="qc-label">Feira / Eventos</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Pesca')">
+        <div class="qc-icon">🎣</div>
+        <div class="qc-label">Turismo de Pesca</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Borracharia')">
+        <div class="qc-icon">🔧</div>
+        <div class="qc-label">Borracharia</div>
+      </div>
+      <div class="quick-card" onclick="filterCategory('Perto de Mim')">
+        <div class="qc-icon">📍</div>
+        <div class="qc-label">Perto de Mim</div>
+      </div>
+    </div>
+
+    <!-- Categoria chips -->
+    <div class="category-chips" id="category-chips">
+      <div class="chip active" onclick="setChip(this,'Todos')"><span class="chip-icon">✨</span>Todos</div>
+      <div class="chip" onclick="setChip(this,'Restaurante')"><span class="chip-icon">🍽️</span>Restaurantes</div>
+      <div class="chip" onclick="setChip(this,'Lanchonete')"><span class="chip-icon">🥪</span>Lanchonetes</div>
+      <div class="chip" onclick="setChip(this,'Pizzaria')"><span class="chip-icon">🍕</span>Pizzarias</div>
+      <div class="chip" onclick="setChip(this,'Padaria')"><span class="chip-icon">🥖</span>Padarias</div>
+      <div class="chip" onclick="setChip(this,'Sorveteria')"><span class="chip-icon">🍦</span>Sorveterias</div>
+      <div class="chip" onclick="setChip(this,'Hotel')"><span class="chip-icon">🏨</span>Hotéis/Pousadas</div>
+      <div class="chip" onclick="setChip(this,'Mercado')"><span class="chip-icon">🛒</span>Mercados</div>
+      <div class="chip" onclick="setChip(this,'Feira')"><span class="chip-icon">🥦</span>Agricultores</div>
+      <div class="chip" onclick="setChip(this,'Pesca')"><span class="chip-icon">🎣</span>Turismo de Pesca</div>
+      <div class="chip" onclick="setChip(this,'Borracharia')"><span class="chip-icon">🔧</span>Borracharia</div>
+    </div>
+
+    <!-- Destaques -->
+    <div class="section-title" style="margin-top:16px;">
+      <h3>⭐ Destaques</h3>
+      <a href="#" onclick="goScreen('search');return false;">Ver todos</a>
+    </div>
+    <div class="stores-row" id="featured-stores"></div>
+
+    <!-- Todos abertos -->
+    <div class="section-title" style="margin-top:20px;">
+      <h3>🟢 Abertos Agora</h3>
+      <a href="#" onclick="openFilterSheet();return false;">Filtrar</a>
+    </div>
+    <div class="stores-list" id="all-stores"></div>
+    <div style="height:20px;"></div>
+  </div>
+  <!-- Bottom Nav -->
+  
+  <button class="home-fab" onclick="goHome()" title="Ir para Início">🏠</button>
+<div class="bottom-nav">
+    <button class="nav-btn active" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Início</span></button>
+    <button class="nav-btn" onclick="navTo('search',this)"><span class="nav-icon">🔍</span><span class="nav-label">Buscar</span></button>
+    <button class="nav-btn" onclick="navTo('map-screen',this)"><span class="nav-icon">🗺️</span><span class="nav-label">Mapa</span></button>
+    <button class="nav-btn" onclick="navTo('favorites',this)"><span class="nav-icon">❤️</span><span class="nav-label">Favoritos</span></button>
+    <button class="nav-btn" onclick="navTo('profile-consumer',this)"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SEARCH
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="search">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div style="background:#fff;padding:56px 20px 12px;border-bottom:1px solid var(--gray3);flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <button class="page-back" onclick="goBack()">←</button>
+      <div class="search-box" style="margin:0;flex:1;">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Buscar restaurante, prato..." id="search-input" oninput="doSearch(this.value)">
+      </div>
+      <button onclick="openFilterSheet()" style="background:var(--primary);border:none;width:40px;height:40px;border-radius:10px;font-size:18px;cursor:pointer;">⚙️</button>
+    </div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;" id="filter-chips-row">
+      <div class="filter-chip active" onclick="toggleFilter(this,'Todos')">✨ Todos</div>
+      <div class="filter-chip" onclick="toggleFilter(this,'Aberto Agora')">🟢 Aberto</div>
+      <div class="filter-chip" onclick="toggleFilter(this,'Entrega')">🛵 Entrega</div>
+      <div class="filter-chip" onclick="toggleFilter(this,'Retirada')">🏃 Retirada</div>
+      <div class="filter-chip" onclick="toggleFilter(this,'Café')">☕ Café</div>
+      <div class="filter-chip" onclick="toggleFilter(this,'Almoço')">🍱 Almoço</div>
+      <div class="filter-chip" onclick="toggleFilter(this,'Jantar')">🌙 Jantar</div>
+    </div>
+  </div>
+  <div class="scroll-area">
+    <div class="stores-list" style="margin-top:16px;" id="search-results"></div>
+    <div style="height:20px;"></div>
+  </div>
+  
+  <button class="home-fab" onclick="goHome()" title="Ir para Início">🏠</button>
+<div class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Início</span></button>
+    <button class="nav-btn active" onclick="navTo('search',this)"><span class="nav-icon">🔍</span><span class="nav-label">Buscar</span></button>
+    <button class="nav-btn" onclick="navTo('map-screen',this)"><span class="nav-icon">🗺️</span><span class="nav-label">Mapa</span></button>
+    <button class="nav-btn" onclick="navTo('favorites',this)"><span class="nav-icon">❤️</span><span class="nav-label">Favoritos</span></button>
+    <button class="nav-btn" onclick="navTo('profile-consumer',this)"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAP SCREEN
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="map-screen">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="page-header">
+    <button class="page-back" onclick="goBack()">←</button>
+    <div class="page-title">🗺️ Mapa</div>
+  </div>
+  <div class="scroll-area">
+    <div style="padding:20px;">
+      <div class="map-container">
+        <div class="map-icon">🗺️</div>
+        <p>Mapa Interativo</p>
+        <small>Novo Santo Antônio – MT</small>
+        <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="openMap()">📍 Abrir no Google Maps</button>
+          <button class="btn btn-outline btn-sm" onclick="locateMe()">🎯 Perto de Mim</button>
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <div class="section-title" style="padding:0;margin-bottom:12px;"><h3>📌 Estabelecimentos</h3></div>
+        <div id="map-stores-list" class="stores-list"></div>
+      </div>
+    </div>
+  </div>
+  
+  <button class="home-fab" onclick="goHome()" title="Ir para Início">🏠</button>
+<div class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Início</span></button>
+    <button class="nav-btn" onclick="navTo('search',this)"><span class="nav-icon">🔍</span><span class="nav-label">Buscar</span></button>
+    <button class="nav-btn active" onclick="navTo('map-screen',this)"><span class="nav-icon">🗺️</span><span class="nav-label">Mapa</span></button>
+    <button class="nav-btn" onclick="navTo('favorites',this)"><span class="nav-icon">❤️</span><span class="nav-label">Favoritos</span></button>
+    <button class="nav-btn" onclick="navTo('profile-consumer',this)"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FAVORITOS
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="favorites">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="page-header">
+    <button class="page-back" onclick="goBack()">←</button>
+    <div class="page-title">❤️ Favoritos</div>
+  </div>
+  <div class="scroll-area">
+    <div style="padding:20px;" id="favorites-content">
+      <div class="empty-state">
+        <div class="empty-icon">💔</div>
+        <div class="empty-title">Nenhum favorito ainda</div>
+        <div class="empty-sub">Toque em ❤️ em qualquer estabelecimento para salvar aqui</div>
+      </div>
+    </div>
+  </div>
+  
+  <button class="home-fab" onclick="goHome()" title="Ir para Início">🏠</button>
+<div class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Início</span></button>
+    <button class="nav-btn" onclick="navTo('search',this)"><span class="nav-icon">🔍</span><span class="nav-label">Buscar</span></button>
+    <button class="nav-btn" onclick="navTo('map-screen',this)"><span class="nav-icon">🗺️</span><span class="nav-label">Mapa</span></button>
+    <button class="nav-btn active" onclick="navTo('favorites',this)"><span class="nav-icon">❤️</span><span class="nav-label">Favoritos</span></button>
+    <button class="nav-btn" onclick="navTo('profile-consumer',this)"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PROFILE CONSUMER
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="profile-consumer">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="app-header" style="padding:56px 20px 20px;">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="width:60px;height:60px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;">👤</div>
+      <div>
+        <div style="color:#fff;font-size:18px;font-weight:900;">Bem-vindo, Visitante!</div>
+        <div style="color:rgba(255,255,255,0.7);font-size:13px;">📍 Novo Santo Antônio – MT</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-area">
+    <div style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+      <div style="background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--gray3);display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="openBannerList()">
+          <span style="font-size:20px;">🔔</span>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:700;color:var(--dark);">Campanhas e Promoções</div>
+            <div style="font-size:12px;color:var(--gray);">Ver ofertas ativas</div>
+          </div>
+          <span style="color:var(--gray2);">›</span>
+        </div>
+        <div style="padding:14px 16px;border-bottom:1px solid var(--gray3);display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="navTo('favorites',document.querySelector('.nav-btn'))">
+          <span style="font-size:20px;">❤️</span>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:700;color:var(--dark);">Meus Favoritos</div>
+            <div style="font-size:12px;color:var(--gray);">Estabelecimentos salvos</div>
+          </div>
+          <span style="color:var(--gray2);">›</span>
+        </div>
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="showToast('📍 Ativando sua localização...')">
+          <span style="font-size:20px;">📍</span>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:700;color:var(--dark);">Minha Localização</div>
+            <div style="font-size:12px;color:var(--gray);">Ativar para encontrar perto de mim</div>
+          </div>
+          <span style="color:var(--gray2);">›</span>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--gray3);display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="goScreen('supplier-login')">
+          <span style="font-size:20px;">🏪</span>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:700;color:var(--dark);">Sou Fornecedor</div>
+            <div style="font-size:12px;color:var(--gray);">Entrar ou cadastrar minha loja</div>
+          </div>
+          <span style="color:var(--gray2);">›</span>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-block" onclick="goScreen('welcome')">← Voltar à Tela Inicial</button>
+    </div>
+  </div>
+  
+  <button class="home-fab" onclick="goHome()" title="Ir para Início">🏠</button>
+<div class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Início</span></button>
+    <button class="nav-btn" onclick="navTo('search',this)"><span class="nav-icon">🔍</span><span class="nav-label">Buscar</span></button>
+    <button class="nav-btn" onclick="navTo('map-screen',this)"><span class="nav-icon">🗺️</span><span class="nav-label">Mapa</span></button>
+    <button class="nav-btn" onclick="navTo('favorites',this)"><span class="nav-icon">❤️</span><span class="nav-label">Favoritos</span></button>
+    <button class="nav-btn active"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     STORE DETAIL
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="store-detail">
+  <div class="status-bar" style="background:rgba(0,0,0,0.3);position:absolute;top:0;left:0;right:0;z-index:10;">
+    <span class="status-time" style="color:#fff;">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="store-hero" id="detail-hero">
+    <span id="detail-hero-icon">🍽️</span>
+    <button class="hero-back" onclick="goBack()">←</button>
+    <button class="hero-fav" id="fav-btn" onclick="toggleFav()">🤍</button>
+  </div>
+  <div class="store-detail-body" id="store-detail-body">
+    <!-- filled by JS -->
+  </div>
+
+  <button class="home-fab home-fab-no-nav" onclick="goHome()" title="Ir para Início">🏠</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SUPPLIER LOGIN
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="supplier-login">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:0 0 40px;" >
+    <div class="app-header" style="padding:56px 20px 24px;">
+      <button onclick="goBack()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:6px 14px;border-radius:50px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:16px;">← Voltar</button>
+      <div style="font-size:26px;font-weight:900;color:#fff;margin-bottom:4px;">🏪 Área do Fornecedor</div>
+      <div style="font-size:14px;color:rgba(255,255,255,0.7);">Entre ou cadastre seu estabelecimento</div>
+    </div>
+    <div style="padding:24px 20px;">
+      <div class="tabs" style="margin-bottom:24px;border-radius:var(--radius-sm);overflow:hidden;box-shadow:var(--shadow);">
+        <div class="tab active" id="tab-login" onclick="switchLoginTab('login')">Entrar</div>
+        <div class="tab" id="tab-register" onclick="switchLoginTab('register')">Cadastrar</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="form-group">
+          <label class="form-label">WhatsApp <span class="required">*</span></label>
+          <input type="tel" class="form-input" id="login-whatsapp" placeholder="(66) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Senha <span class="required">*</span></label>
+          <input type="password" class="form-input" id="login-senha" placeholder="Sua senha">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doSupplierLogin()">🔐 Entrar</button>
+        <div style="text-align:center;margin-top:16px;">
+          <a href="#" onclick="switchLoginTab('register');return false;" style="font-size:14px;color:var(--primary);font-weight:700;">Não tem conta? Cadastre-se grátis</a>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" style="display:none;">
+        <div style="background:linear-gradient(135deg,rgba(255,87,34,0.08),rgba(255,193,7,0.08));border-radius:var(--radius);padding:16px;margin-bottom:20px;border:1px solid rgba(255,87,34,0.15);">
+          <div style="font-size:14px;font-weight:700;color:var(--dark);margin-bottom:4px;">📋 Sobre o Cadastro</div>
+          <div style="font-size:13px;color:var(--gray);line-height:1.5;">Após o cadastro, aguarde aprovação do administrador. Você será notificado pelo WhatsApp.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nome da Loja / Estabelecimento <span class="required">*</span></label>
+          <input type="text" class="form-input" id="reg-nome" placeholder="Ex: Restaurante do João">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de Estabelecimento <span class="required">*</span></label>
+          <select class="form-select" id="reg-tipo">
+            <option value="">Selecione o tipo...</option>
+            <option>Restaurante</option>
+            <option>Lanchonete</option>
+            <option>Pizzaria</option>
+            <option>Padaria</option>
+            <option>Sorveteria</option>
+            <option>Hotel / Pousada com Refeição</option>
+            <option>Mercado / Mercearia</option>
+            <option>Agricultor Familiar / Associação</option>
+            <option>Feirante</option>
+            <option>Condutor de Turismo de Pesca</option>
+            <option>Borracharia</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp <span class="required">*</span></label>
+          <input type="tel" class="form-input" id="reg-whatsapp" placeholder="(66) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Endereço Completo <span class="required">*</span></label>
+          <input type="text" class="form-input" id="reg-endereco" placeholder="Rua, número, bairro">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição / Especialidade</label>
+          <textarea class="form-textarea" id="reg-descricao" placeholder="Descreva seu estabelecimento, especialidades..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Foto da Loja</label>
+          <div class="upload-area" onclick="document.getElementById('reg-foto').click()">
+            <div class="upload-icon">📷</div>
+            <p>Toque para adicionar foto</p>
+            <small>JPG, PNG até 5MB</small>
+          </div>
+          <input type="file" id="reg-foto" accept="image/*" style="display:none;" onchange="previewRegImage(this)">
+          <img id="reg-foto-preview" class="upload-preview" style="display:none;">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Métodos de Pagamento</label>
+          <div class="checkbox-group">
+            <div class="checkbox-item"><input type="checkbox" id="pag-dinheiro" value="Dinheiro"><label for="pag-dinheiro">💵 Dinheiro</label></div>
+            <div class="checkbox-item"><input type="checkbox" id="pag-pix" value="PIX"><label for="pag-pix">📱 PIX</label></div>
+            <div class="checkbox-item"><input type="checkbox" id="pag-debito" value="Débito"><label for="pag-debito">💳 Débito</label></div>
+            <div class="checkbox-item"><input type="checkbox" id="pag-credito" value="Crédito"><label for="pag-credito">💳 Crédito</label></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Horários de Funcionamento</label>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="horarios-form">
+            <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--gray);min-width:28px;">Seg</span>
+              <input type="time" class="form-input" style="padding:8px;" value="08:00">
+              <input type="time" class="form-input" style="padding:8px;" value="18:00">
+            </div>
+            <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--gray);min-width:28px;">Ter</span>
+              <input type="time" class="form-input" style="padding:8px;" value="08:00">
+              <input type="time" class="form-input" style="padding:8px;" value="18:00">
+            </div>
+            <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--gray);min-width:28px;">Qua</span>
+              <input type="time" class="form-input" style="padding:8px;" value="08:00">
+              <input type="time" class="form-input" style="padding:8px;" value="18:00">
+            </div>
+            <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--gray);min-width:28px;">Qui</span>
+              <input type="time" class="form-input" style="padding:8px;" value="08:00">
+              <input type="time" class="form-input" style="padding:8px;" value="18:00">
+            </div>
+            <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--gray);min-width:28px;">Sex</span>
+              <input type="time" class="form-input" style="padding:8px;" value="08:00">
+              <input type="time" class="form-input" style="padding:8px;" value="22:00">
+            </div>
+            <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;">
+              <span style="font-size:12px;font-weight:700;color:var(--gray);min-width:28px;">Sáb</span>
+              <input type="time" class="form-input" style="padding:8px;" value="08:00">
+              <input type="time" class="form-input" style="padding:8px;" value="14:00">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Senha de Acesso <span class="required">*</span></label>
+          <input type="password" class="form-input" id="reg-senha" placeholder="Crie uma senha segura">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirmar Senha <span class="required">*</span></label>
+          <input type="password" class="form-input" id="reg-senha2" placeholder="Repita a senha">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doSupplierRegister()">✅ Enviar Cadastro para Aprovação</button>
+        <div style="height:20px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="home-fab home-fab-no-nav" onclick="goHome()" title="Ir para Início">🏠</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SUPPLIER DASHBOARD
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="supplier-dashboard">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="supplier-header">
+    <div class="supplier-avatar" id="sup-avatar">🏪</div>
+    <div class="supplier-store-name" id="sup-store-name">Minha Loja</div>
+    <div class="supplier-store-meta" id="sup-store-meta">Restaurante • Ativo</div>
+  </div>
+  <div class="supplier-nav">
+    <button class="sup-nav-btn active" onclick="supTab('visao-geral',this)">📊 Visão Geral</button>
+    <button class="sup-nav-btn" onclick="supTab('produtos',this)">🛒 Produtos</button>
+    <button class="sup-nav-btn" onclick="supTab('pedidos',this)">📋 Pedidos</button>
+    <button class="sup-nav-btn" onclick="supTab('perfil-loja',this)">⚙️ Minha Loja</button>
+  </div>
+  <div class="scroll-area" id="sup-content">
+    <!-- Visão geral preenchida por JS -->
+  </div>
+  <div style="padding:16px 20px;background:#fff;border-top:1px solid var(--gray3);flex-shrink:0;">
+    <button class="btn btn-secondary btn-block btn-sm" onclick="doSupplierLogout()">🚪 Sair da Conta</button>
+  </div>
+
+  <button class="home-fab home-fab-no-nav" onclick="goHome()" title="Ir para Início">🏠</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADMIN LOGIN
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="admin-login">
+  <div class="status-bar" style="background:var(--dark);">
+    <span class="status-time" style="color:#fff;">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;gap:20px;background:linear-gradient(160deg,var(--dark) 0%,var(--dark3) 100%);">
+    <div class="admin-login-logo">👑</div>
+    <div class="admin-login-title">Acesso Restrito</div>
+    <div class="admin-login-sub">Painel do Administrador</div>
+    <div class="admin-login-form">
+      <input type="text" class="admin-form-input" id="admin-user" placeholder="Usuário administrador">
+      <input type="password" class="admin-form-input" id="admin-pass" placeholder="Senha">
+      <button class="btn btn-primary btn-block" style="margin-top:4px;" onclick="doAdminLogin()">🔐 Acessar Painel</button>
+    </div>
+    <button onclick="goBack()" style="background:transparent;border:none;color:rgba(255,255,255,0.5);font-size:14px;cursor:pointer;font-family:var(--font);">← Voltar</button>
+  </div>
+
+  <button class="home-fab home-fab-no-nav" onclick="goHome()" title="Ir para Início">🏠</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADMIN DASHBOARD
+══════════════════════════════════════════ -->
+<div class="screen hidden" id="admin-dashboard">
+  <div class="status-bar" style="background:var(--dark);">
+    <span class="status-time" style="color:#fff;">9:41</span>
+    <div class="status-icons"><span>📶</span><span>🔋</span></div>
+  </div>
+  <div class="admin-header">
+    <div class="admin-logo">
+      <div style="width:36px;height:36px;background:var(--secondary);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;" id="admin-logo-display">👑</div>
+      <div>
+        <div class="admin-title">PEDE AQUI</div>
+        <div class="admin-subtitle">Painel Administrativo</div>
+      </div>
+      <div class="admin-badge" style="margin-left:auto;">ADMIN</div>
+    </div>
+  </div>
+  <div class="tabs" style="flex-shrink:0;">
+    <div class="tab active" onclick="adminTab('dashboard',this)">Dashboard</div>
+    <div class="tab" onclick="adminTab('lojas',this)">Lojas</div>
+    <div class="tab" onclick="adminTab('relatorios',this)">Relatórios</div>
+    <div class="tab" onclick="adminTab('config',this)">Config.</div>
+  </div>
+  <div class="scroll-area" id="admin-content"></div>
+  <div style="padding:12px 20px;background:#fff;border-top:1px solid var(--gray3);flex-shrink:0;">
+    <button class="btn btn-secondary btn-block btn-sm" onclick="doAdminLogout()">🚪 Sair</button>
+  </div>
+
+  <button class="home-fab home-fab-no-nav" onclick="goHome()" title="Ir para Início">🏠</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     OVERLAY / MODAL
+══════════════════════════════════════════ -->
+<div class="overlay hidden" id="filter-overlay" onclick="closeFilterSheet()">
+  <div class="modal slide-up" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚙️ Filtros</div>
+    <div class="form-group">
+      <div class="form-label">Situação</div>
+      <div><span class="filter-chip active" onclick="toggleFilter(this,'Todos')">Todos</span><span class="filter-chip" onclick="toggleFilter(this,'Aberto Agora')">🟢 Aberto Agora</span><span class="filter-chip" onclick="toggleFilter(this,'Fechado')">🔴 Fechado</span></div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Modalidade</div>
+      <div><span class="filter-chip" onclick="toggleFilter(this,'Entrega')">🛵 Entrega</span><span class="filter-chip" onclick="toggleFilter(this,'Retirada')">🏃 Retirada</span><span class="filter-chip" onclick="toggleFilter(this,'Presencial')">🪑 Presencial</span></div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Refeição</div>
+      <div><span class="filter-chip" onclick="toggleFilter(this,'Café da Manhã')">☕ Café da Manhã</span><span class="filter-chip" onclick="toggleFilter(this,'Almoço')">🍱 Almoço</span><span class="filter-chip" onclick="toggleFilter(this,'Jantar')">🌙 Jantar</span><span class="filter-chip" onclick="toggleFilter(this,'Lanche')">🥪 Lanche</span></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="closeFilterSheet()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="applyFilters()">✅ Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<!-- BANNER POPUP -->
+<div class="overlay center hidden" id="banner-overlay" onclick="closeBanner()">
+  <div class="banner-popup" onclick="event.stopPropagation()">
+    <button class="banner-popup-close" onclick="closeBanner()">✕</button>
+    <img id="banner-img" src="" alt="Banner" style="display:none;">
+    <div class="banner-popup-body">
+      <div class="banner-popup-title" id="banner-title"></div>
+      <div class="banner-popup-text" id="banner-text"></div>
+      <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeBanner()">✅ Entendi!</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT ADD MODAL -->
+<div class="overlay hidden" id="product-overlay" onclick="closeProductModal()">
+  <div class="modal slide-up" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="product-modal-title">➕ Novo Produto</div>
+    <div class="form-group">
+      <label class="form-label">Nome do Produto <span class="required">*</span></label>
+      <input type="text" class="form-input" id="prod-nome" placeholder="Ex: Marmita Executiva">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Preço <span class="required">*</span></label>
+        <input type="number" class="form-input" id="prod-preco" placeholder="0,00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select class="form-select" id="prod-cat">
+          <option>Prato Principal</option><option>Lanche</option><option>Bebida</option>
+          <option>Sobremesa</option><option>Entrada</option><option>Combo</option>
+          <option>Hortifruti</option><option>Outros</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <textarea class="form-textarea" id="prod-desc" placeholder="Ingredientes, porção..." style="min-height:60px;"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Foto do Produto</label>
+      <div class="upload-area" onclick="document.getElementById('prod-foto').click()">
+        <div class="upload-icon">📸</div><p>Toque para adicionar</p><small>JPG, PNG</small>
+      </div>
+      <input type="file" id="prod-foto" accept="image/*" style="display:none;" onchange="previewProdImage(this)">
+      <img id="prod-foto-preview" class="upload-preview" style="display:none;">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveProduct()">💾 Salvar Produto</button>
+  </div>
+</div>
+
+<!-- BANNER ADD MODAL (admin) -->
+<div class="overlay hidden" id="banner-add-overlay" onclick="closeBannerModal()">
+  <div class="modal slide-up" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎉 Novo Banner / Campanha</div>
+    <div class="form-group">
+      <label class="form-label">Título da Campanha <span class="required">*</span></label>
+      <input type="text" class="form-input" id="banner-title-input" placeholder="Ex: Promoção de Páscoa!">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Texto / Mensagem <span class="required">*</span></label>
+      <textarea class="form-textarea" id="banner-text-input" placeholder="Descreva a promoção ou evento..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Imagem do Banner</label>
+      <div class="upload-area" onclick="document.getElementById('banner-foto').click()">
+        <div class="upload-icon">🖼️</div><p>Upload da imagem</p><small>JPG, PNG</small>
+      </div>
+      <input type="file" id="banner-foto" accept="image/*" style="display:none;" onchange="previewBannerImage(this)">
+      <img id="banner-foto-preview" class="upload-preview" style="display:none;">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveBanner()">🚀 Publicar Campanha</button>
+  </div>
+</div>
+
+<!-- STORE DETAIL ADMIN MODAL -->
+<div class="overlay center hidden" id="admin-store-modal" onclick="closeAdminStoreModal()">
+  <div class="modal center-modal" style="max-height:80vh;overflow-y:auto;" onclick="event.stopPropagation()">
+    <div class="modal-title" id="asm-title">Detalhes da Loja</div>
+    <div id="asm-body"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;" id="asm-actions"></div>
+  </div>
+</div>
+
+<!-- RATING SUBMIT OVERLAY -->
+<div class="overlay hidden" id="rating-overlay" onclick="closeRatingModal()">
+  <div class="modal slide-up" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⭐ Avaliar Estabelecimento</div>
+    <div id="rating-store-name" style="font-size:14px;color:var(--gray);margin-bottom:16px;"></div>
+    <div class="star-select" id="star-select">
+      <button class="star-btn" data-v="1" onclick="selectStar(1)">⭐</button>
+      <button class="star-btn" data-v="2" onclick="selectStar(2)">⭐</button>
+      <button class="star-btn" data-v="3" onclick="selectStar(3)">⭐</button>
+      <button class="star-btn" data-v="4" onclick="selectStar(4)">⭐</button>
+      <button class="star-btn" data-v="5" onclick="selectStar(5)">⭐</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Comentário (opcional)</label>
+      <textarea class="rating-input" id="rating-comment" placeholder="Conte como foi sua experiência..."></textarea>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="submitRating()">✅ Enviar Avaliação</button>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+// ════════════════════════════════════════════
+//  DATA STORE
+// ════════════════════════════════════════════
+const DB = {
+  stores: [
+    {id:1,nome:"Restaurante do Zé",tipo:"Restaurante",emoji:"🍽️",descricao:"O melhor almoço executivo da cidade, marmitas caprichadas!",whatsapp:"5566999990001",endereco:"Rua Principal, 123",horario:"Seg-Sex 10h–14h, Sáb 10h–13h",pagamentos:["Dinheiro","PIX","Débito","Crédito"],entrega:true,retirada:true,status:"active",rating:4.8,reviews:42,acessos:180,pedidos:95,foto:null,produtos:[
+      {id:1,nome:"Marmita Executiva",preco:18.00,cat:"Prato Principal",desc:"Arroz, feijão, carne, salada e farofa",foto:null,emoji:"🍱"},
+      {id:2,nome:"Suco Natural",preco:6.00,cat:"Bebida",desc:"Laranja, limão ou abacaxi",foto:null,emoji:"🥤"},
+    ]},
+    {id:2,nome:"Padaria Pão Quente",tipo:"Padaria",emoji:"🥖",descricao:"Pão fresquinho todo dia! Café da manhã completo.",whatsapp:"5566999990002",endereco:"Av. Brasil, 456",horario:"Seg-Dom 05h–11h",pagamentos:["Dinheiro","PIX"],entrega:false,retirada:true,status:"active",rating:4.6,reviews:28,acessos:140,pedidos:60,foto:null,produtos:[
+      {id:1,nome:"Pão Francês (und)",preco:0.80,cat:"Pão",desc:"Fresquinho direto do forno",foto:null,emoji:"🥖"},
+      {id:2,nome:"Café com Leite",preco:5.00,cat:"Bebida",desc:"Café passado na hora",foto:null,emoji:"☕"},
+      {id:3,nome:"Bolo de Queijo",preco:8.00,cat:"Lanche",desc:"Fatia generosa",foto:null,emoji:"🍰"},
+    ]},
+    {id:3,nome:"Pizzaria Hot",tipo:"Pizzaria",emoji:"🍕",descricao:"Pizzas artesanais no forno a lenha. Entrega na cidade!",whatsapp:"5566999990003",endereco:"Rua das Flores, 789",horario:"Sex-Dom 18h–23h",pagamentos:["Dinheiro","PIX","Crédito"],entrega:true,retirada:true,status:"active",rating:4.9,reviews:61,acessos:220,pedidos:130,foto:null,produtos:[
+      {id:1,nome:"Pizza Calabresa (P)",preco:35.00,cat:"Prato Principal",desc:"Molho, queijo, calabresa e azeitonas",foto:null,emoji:"🍕"},
+      {id:2,nome:"Pizza Frango c/ Catupiry (M)",preco:45.00,cat:"Prato Principal",desc:"Frango desfiado e catupiry",foto:null,emoji:"🍕"},
+    ]},
+    {id:4,nome:"Sorveteria Gelada",tipo:"Sorveteria",emoji:"🍦",descricao:"Sorvetes e açaí artesanal. + de 20 sabores!",whatsapp:"5566999990004",endereco:"Praça Central, 10",horario:"Seg-Dom 14h–21h",pagamentos:["Dinheiro","PIX","Débito"],entrega:false,retirada:true,status:"active",rating:4.7,reviews:35,acessos:110,pedidos:50,foto:null,produtos:[
+      {id:1,nome:"Açaí 300ml",preco:12.00,cat:"Sobremesa",desc:"Com granola e banana",foto:null,emoji:"🍧"},
+      {id:2,nome:"Sorvete 2 Bolas",preco:8.00,cat:"Sobremesa",desc:"Escolha seus sabores",foto:null,emoji:"🍦"},
+    ]},
+    {id:5,nome:"Dona Maria Hortifruti",tipo:"Feira",emoji:"🥬",descricao:"Hortaliças, frutas, ovos e frango caipira fresquinhos da roça!",whatsapp:"5566999990005",endereco:"Mercado Municipal",horario:"Ter e Sáb 06h–11h",pagamentos:["Dinheiro","PIX"],entrega:false,retirada:true,status:"active",rating:4.5,reviews:19,acessos:75,pedidos:30,foto:null,produtos:[
+      {id:1,nome:"Ovo Caipira (dúzia)",preco:10.00,cat:"Hortifruti",desc:"Ovos frescos de galinha caipira",foto:null,emoji:"🥚"},
+      {id:2,nome:"Mel Puro (500g)",preco:25.00,cat:"Hortifruti",desc:"Mel artesanal de abelha nativa",foto:null,emoji:"🍯"},
+      {id:3,nome:"Frango Caipira (kg)",preco:22.00,cat:"Hortifruti",desc:"Abatido no dia",foto:null,emoji:"🐔"},
+    ]},
+    {id:6,nome:"Lanchonete Sabor+",tipo:"Lanchonete",emoji:"🥪",descricao:"Lanches rápidos e deliciosos. X-Tudo imperdível!",whatsapp:"5566999990006",endereco:"Rua do Comércio, 55",horario:"Seg-Dom 17h–23h",pagamentos:["Dinheiro","PIX","Débito"],entrega:true,retirada:true,status:"pending",rating:0,reviews:0,acessos:0,pedidos:0,foto:null,produtos:[]},
+    {id:7,nome:"Mercado Bom Preço",tipo:"Mercado",emoji:"🛒",descricao:"Seu mercado de bairro com tudo que você precisa.",whatsapp:"5566999990007",endereco:"Av. Mato Grosso, 200",horario:"Seg-Sáb 07h–19h, Dom 08h–12h",pagamentos:["Dinheiro","PIX","Débito","Crédito"],entrega:false,retirada:true,status:"active",rating:4.3,reviews:22,acessos:90,pedidos:20,foto:null,produtos:[]},
+  ],
+  banners:[
+    {id:1,titulo:"🎉 Bem-vindo ao PEDE AQUI!",texto:"Encontre os melhores restaurantes, feiras e produtos locais de Novo Santo Antônio-MT. Explore e descubra sabores autênticos da nossa terra!",foto:null,ativo:true},
+  ],
+  reviews:{},
+  appLogo:null,
+  nextProdId:100,
+  nextStoreId:100,
+  nextBannerId:10,
+};
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let currentScreen = 'splash';
+let screenHistory = [];
+let currentStore = null;
+let currentSupplier = null;
+let selectedRating = 0;
+let activeAdminTab = 'dashboard';
+let editingProductId = null;
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+function goScreen(id, addHistory=true){
+  const prev = document.getElementById(currentScreen);
+  if(prev){ prev.classList.add('hidden'); }
+  if(addHistory && currentScreen !== id) screenHistory.push(currentScreen);
+  currentScreen = id;
+  const next = document.getElementById(id);
+  if(next){ next.classList.remove('hidden'); }
+  // Init screen content
+  if(id==='home') renderHome();
+  if(id==='search') renderSearch('');
+  if(id==='map-screen') renderMapStores();
+  if(id==='supplier-dashboard') renderSupplierDashboard();
+  if(id==='admin-dashboard') renderAdminDashboard();
+}
+
+function goBack(){
+  if(screenHistory.length>0){
+    const prev = screenHistory.pop();
+    goScreen(prev, false);
+  } else {
+    goScreen('welcome', false);
+  }
+}
+
+
+function goHome(){
+  screenHistory = [];
+  goScreen('home');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+}
+
+function goConsumer(){
+  goScreen('home');
+  setTimeout(()=>showBannerPopup(), 800);
+}
+
+function navTo(id, btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  goScreen(id);
+}
+
+// ════════════════════════════════════════════
+//  RENDER STORES
+// ════════════════════════════════════════════
+function storeCard(s, horizontal=false){
+  const open = isOpen(s);
+  const stars = s.rating>0 ? renderStarsText(s.rating) : 'Novo';
+  const cls = horizontal ? 'store-card-h' : 'store-card';
+  const imgHTML = s.foto ? `<img src="${s.foto}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">` : `<span style="font-size:${horizontal?'36':'50'}px;z-index:1;">${s.emoji}</span>`;
+  return `
+  <div class="${cls}" onclick="openStore(${s.id})">
+    <div class="store-img" style="${horizontal?'height:120px':''}">
+      ${imgHTML}
+      <span class="store-badge ${open?'':'closed'}">${open?'🟢 Aberto':'🔴 Fechado'}</span>
+      ${s.entrega?'<span class="store-badge delivery" style="top:10px;left:auto;right:10px;">🛵 Entrega</span>':''}
+    </div>
+    <div class="store-info">
+      <div class="store-name">${s.nome}</div>
+      <div class="store-cat">${s.tipo}</div>
+      <div class="store-meta">
+        <span class="store-stars">${stars}</span>
+        ${s.reviews>0?`<span>(${s.reviews})</span>`:''}
+        <span style="margin-left:auto;">${s.endereco.split(',')[0]}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderStarsText(r){
+  const full = Math.floor(r);
+  let s = '';
+  for(let i=0;i<5;i++) s += i<full ? '⭐' : '☆';
+  return s + ' ' + r.toFixed(1);
+}
+
+function renderStarsHTML(r){
+  let s = '';
+  for(let i=1;i<=5;i++) s+=`<span class="star ${i<=Math.floor(r)?'filled':''}">★</span>`;
+  return s;
+}
+
+function isOpen(s){ return s.status==='active'; /* simplified */ }
+
+function renderHome(){
+  const active = DB.stores.filter(s=>s.status==='active');
+  const featured = active.sort((a,b)=>b.rating-a.rating).slice(0,4);
+  document.getElementById('featured-stores').innerHTML = featured.map(s=>storeCard(s,true)).join('');
+  document.getElementById('all-stores').innerHTML = active.map(s=>storeCard(s)).join('');
+  // Update logo
+  updateAppLogo();
+}
+
+function renderSearch(q){
+  let list = DB.stores.filter(s=>s.status==='active');
+  if(q) list = list.filter(s=>s.nome.toLowerCase().includes(q.toLowerCase())||s.tipo.toLowerCase().includes(q.toLowerCase())||s.descricao.toLowerCase().includes(q.toLowerCase()));
+  const el = document.getElementById('search-results');
+  if(el) el.innerHTML = list.length ? list.map(s=>storeCard(s)).join('') : `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Nada encontrado</div><div class="empty-sub">Tente outro termo</div></div>`;
+}
+
+function renderMapStores(){
+  const el = document.getElementById('map-stores-list');
+  if(el) el.innerHTML = DB.stores.filter(s=>s.status==='active').map(s=>storeCard(s)).join('');
+}
+
+function doSearch(v){ renderSearch(v); }
+
+function setChip(el, cat){
+  document.querySelectorAll('#category-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  filterCategory(cat);
+}
+
+function filterCategory(cat){
+  let list = DB.stores.filter(s=>s.status==='active');
+  if(cat!=='Todos'&&cat!=='Comer Agora'&&cat!=='Perto de Mim'){
+    list = list.filter(s=>s.tipo.toLowerCase().includes(cat.toLowerCase())||s.nome.toLowerCase().includes(cat.toLowerCase()));
+  }
+  const el = document.getElementById('all-stores');
+  if(el) el.innerHTML = list.length ? list.map(s=>storeCard(s)).join('') : `<div class="empty-state"><div class="empty-icon">🏷️</div><div class="empty-title">Nenhum resultado</div><div class="empty-sub">Não encontramos estabelecimentos nessa categoria</div></div>`;
+}
+
+// ════════════════════════════════════════════
+//  STORE DETAIL
+// ════════════════════════════════════════════
+function openStore(id){
+  currentStore = DB.stores.find(s=>s.id===id);
+  if(!currentStore) return;
+  currentStore.acessos = (currentStore.acessos||0)+1;
+  const s = currentStore;
+  // Hero
+  const hero = document.getElementById('detail-hero');
+  if(s.foto){
+    hero.style.background='';
+    document.getElementById('detail-hero-icon').innerHTML=`<img src="${s.foto}" style="width:100%;height:100%;object-fit:cover;">`;
+  } else {
+    document.getElementById('detail-hero-icon').textContent = s.emoji;
+    hero.style.background = 'linear-gradient(135deg,#FF8A65,#FF5722)';
+  }
+  // Body
+  const reviews = DB.reviews[id] || [];
+  const avgRating = reviews.length ? (reviews.reduce((a,r)=>a+r.stars,0)/reviews.length).toFixed(1) : s.rating;
+  const totalReviews = reviews.length + s.reviews;
+  const prods = s.produtos || [];
+  document.getElementById('store-detail-body').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-name">${s.nome}</div>
+      <div class="detail-cat">${s.tipo} ${s.entrega?'• 🛵 Delivery':''}${s.retirada?' • 🏃 Retirada':''}</div>
+      <div class="detail-rating">
+        <div class="stars-display">${renderStarsHTML(avgRating)}</div>
+        <span class="rating-count">${avgRating} (${totalReviews} avaliações)</span>
+      </div>
+    </div>
+    <div class="action-buttons">
+      <button class="action-btn btn-whatsapp" onclick="openWhatsApp('${s.whatsapp}','${s.nome}')">💬 WhatsApp</button>
+      <button class="action-btn btn-call" onclick="callPhone('${s.whatsapp}')">📞 Ligar</button>
+      <button class="action-btn btn-route" onclick="openRoute('${s.endereco}')">🗺️ Como Chegar</button>
+      <button class="action-btn btn-menu" onclick="showToast('📋 Cardápio via WhatsApp!')">📋 Cardápio</button>
+      <button class="action-btn btn-order btn-full" onclick="openWhatsApp('${s.whatsapp}','${s.nome}')">🛵 Fazer Pedido</button>
+    </div>
+    <div class="info-row"><span class="info-icon">📍</span><div class="info-content"><div class="info-label">Endereço</div><div class="info-value">${s.endereco}</div></div></div>
+    <div class="info-row"><span class="info-icon">🕐</span><div class="info-content"><div class="info-label">Horário</div><div class="info-value">${s.horario}</div></div></div>
+    <div class="info-row"><span class="info-icon">💳</span><div class="info-content"><div class="info-label">Pagamentos</div><div class="info-value">${s.pagamentos.join(' • ')}</div></div></div>
+    <div class="info-row"><span class="info-icon">📱</span><div class="info-content"><div class="info-label">WhatsApp</div><div class="info-value">${formatPhone(s.whatsapp)}</div></div></div>
+    ${s.descricao?`<div class="info-row"><span class="info-icon">ℹ️</span><div class="info-content"><div class="info-label">Sobre</div><div class="info-value">${s.descricao}</div></div></div>`:''}
+    ${prods.length?`
+    <div style="margin-top:16px;">
+      <div class="section-title" style="padding:0;margin-bottom:12px;"><h3>🛒 Produtos</h3></div>
+      <div class="products-grid">
+        ${prods.map(p=>`
+        <div class="product-card">
+          <div class="product-img">${p.foto?`<img src="${p.foto}" style="width:100%;height:100%;object-fit:cover;">`:p.emoji||'🍽️'}</div>
+          <div class="product-info">
+            <div class="product-name">${p.nome}</div>
+            ${p.desc?`<div style="font-size:11px;color:var(--gray);margin-bottom:4px;">${p.desc}</div>`:''}
+            <div class="product-price">R$ ${Number(p.preco).toFixed(2).replace('.',',')}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+    <!-- Reviews -->
+    <div style="margin-top:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-size:17px;font-weight:800;color:var(--dark);">⭐ Avaliações</div>
+        <button class="btn btn-outline btn-sm" onclick="openRatingModal(${s.id})">Avaliar</button>
+      </div>
+      ${reviews.length===0&&s.reviews===0?`<div class="empty-state" style="padding:20px;"><div class="empty-icon">💬</div><div class="empty-title">Sem avaliações</div><div class="empty-sub">Seja o primeiro a avaliar!</div></div>`:''}
+      ${reviews.slice().reverse().slice(0,5).map(r=>`
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-avatar">${r.name[0]||'U'}</div>
+          <div><div class="review-name">${r.name}</div><div class="review-date">${r.date}</div></div>
+        </div>
+        <div class="review-stars">${'⭐'.repeat(r.stars)}</div>
+        ${r.comment?`<div class="review-text">${r.comment}</div>`:''}
+      </div>`).join('')}
+    </div>
+  `;
+  goScreen('store-detail');
+}
+
+function formatPhone(w){ return w.replace('55','').replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'); }
+function openWhatsApp(w,nome){ window.open(`https://wa.me/${w}?text=Olá! Vi seu estabelecimento no PEDE AQUI. Quero fazer um pedido.`,'_blank'); }
+function callPhone(w){ window.open(`tel:+${w}`); }
+function openRoute(addr){ window.open(`https://maps.google.com/?q=${encodeURIComponent(addr+', Novo Santo Antônio, MT')}`, '_blank'); }
+function openMap(){ window.open('https://maps.google.com/?q=Novo+Santo+Antonio+MT','_blank'); }
+function locateMe(){ showToast('📍 Buscando sua localização...'); }
+
+// ════════════════════════════════════════════
+//  FAVORITES
+// ════════════════════════════════════════════
+let favorites = [];
+function toggleFav(){
+  if(!currentStore) return;
+  const id = currentStore.id;
+  const btn = document.getElementById('fav-btn');
+  if(favorites.includes(id)){
+    favorites = favorites.filter(f=>f!==id);
+    btn.textContent = '🤍';
+    showToast('Removido dos favoritos');
+  } else {
+    favorites.push(id);
+    btn.textContent = '❤️';
+    showToast('❤️ Adicionado aos favoritos!');
+  }
+  renderFavorites();
+}
+
+function renderFavorites(){
+  const el = document.getElementById('favorites-content');
+  if(!el) return;
+  const favStores = DB.stores.filter(s=>favorites.includes(s.id));
+  el.innerHTML = favStores.length ? `<div class="stores-list">${favStores.map(s=>storeCard(s)).join('')}</div>` : `<div class="empty-state"><div class="empty-icon">💔</div><div class="empty-title">Nenhum favorito ainda</div><div class="empty-sub">Toque em ❤️ em qualquer estabelecimento</div></div>`;
+}
+
+// ════════════════════════════════════════════
+//  RATING
+// ════════════════════════════════════════════
+function openRatingModal(storeId){
+  currentStore = DB.stores.find(s=>s.id===storeId);
+  selectedRating = 0;
+  document.getElementById('rating-store-name').textContent = `📍 ${currentStore.nome}`;
+  document.getElementById('rating-comment').value='';
+  document.querySelectorAll('.star-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('rating-overlay').classList.remove('hidden');
+}
+
+function selectStar(v){
+  selectedRating = v;
+  document.querySelectorAll('.star-btn').forEach((b,i)=>b.classList.toggle('active',i<v));
+}
+
+function closeRatingModal(){ document.getElementById('rating-overlay').classList.add('hidden'); }
+
+function submitRating(){
+  if(!selectedRating){ showToast('⚠️ Selecione de 1 a 5 estrelas!','error'); return; }
+  const comment = document.getElementById('rating-comment').value;
+  const s = currentStore;
+  if(!DB.reviews[s.id]) DB.reviews[s.id]=[];
+  DB.reviews[s.id].push({stars:selectedRating,comment,name:'Visitante',date:new Date().toLocaleDateString('pt-BR')});
+  closeRatingModal();
+  showToast('✅ Avaliação enviada! Obrigado!','success');
+  openStore(s.id);
+}
+
+// ════════════════════════════════════════════
+//  FILTER
+// ════════════════════════════════════════════
+function openFilterSheet(){ document.getElementById('filter-overlay').classList.remove('hidden'); }
+function closeFilterSheet(){ document.getElementById('filter-overlay').classList.add('hidden'); }
+function applyFilters(){ closeFilterSheet(); showToast('✅ Filtros aplicados!'); }
+function toggleFilter(el,val){ el.classList.toggle('active'); }
+
+// ════════════════════════════════════════════
+//  BANNERS
+// ════════════════════════════════════════════
+function showBannerPopup(){
+  const active = DB.banners.filter(b=>b.ativo);
+  if(!active.length) return;
+  const b = active[0];
+  document.getElementById('banner-title').textContent = b.titulo;
+  document.getElementById('banner-text').textContent = b.texto;
+  const img = document.getElementById('banner-img');
+  if(b.foto){ img.src=b.foto; img.style.display='block'; } else { img.style.display='none'; }
+  document.getElementById('banner-overlay').classList.remove('hidden');
+}
+
+function closeBanner(){ document.getElementById('banner-overlay').classList.add('hidden'); }
+
+function openBannerList(){
+  const active = DB.banners.filter(b=>b.ativo);
+  if(!active.length){ showToast('📭 Sem campanhas ativas no momento'); return; }
+  showBannerPopup();
+}
+
+// ════════════════════════════════════════════
+//  SUPPLIER
+// ════════════════════════════════════════════
+function switchLoginTab(tab){
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+}
+
+function previewRegImage(input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('reg-foto-preview');
+    img.src = e.target.result; img.style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function doSupplierLogin(){
+  const wa = document.getElementById('login-whatsapp').value.replace(/\D/g,'');
+  const pass = document.getElementById('login-senha').value;
+  const store = DB.stores.find(s=>s.whatsapp.includes(wa)&&s.status==='active');
+  if(!store || pass.length<3){ showToast('❌ WhatsApp ou senha inválidos','error'); return; }
+  currentSupplier = store;
+  goScreen('supplier-dashboard');
+}
+
+function doSupplierRegister(){
+  const nome = document.getElementById('reg-nome').value;
+  const tipo = document.getElementById('reg-tipo').value;
+  const wa = document.getElementById('reg-whatsapp').value.replace(/\D/g,'');
+  const end = document.getElementById('reg-endereco').value;
+  const senha = document.getElementById('reg-senha').value;
+  const senha2 = document.getElementById('reg-senha2').value;
+  if(!nome||!tipo||!wa||!end||!senha){ showToast('❌ Preencha todos os campos obrigatórios','error'); return; }
+  if(senha!==senha2){ showToast('❌ As senhas não coincidem','error'); return; }
+  const foto = document.getElementById('reg-foto-preview').src || null;
+  const pagamentos = ['Dinheiro','PIX','Débito','Crédito'].filter(p=>document.getElementById('pag-'+p.toLowerCase().replace(/[^a-z]/g,''))?.checked);
+  DB.nextStoreId++;
+  DB.stores.push({
+    id:DB.nextStoreId,nome,tipo,emoji:tipoEmoji(tipo),descricao:document.getElementById('reg-descricao').value,
+    whatsapp:'55'+wa,endereco:end,horario:'A definir',pagamentos:pagamentos.length?pagamentos:['Dinheiro','PIX'],
+    entrega:false,retirada:true,status:'pending',rating:0,reviews:0,acessos:0,pedidos:0,
+    foto:foto&&foto.length>100?foto:null,produtos:[]
+  });
+  showToast('✅ Cadastro enviado! Aguarde aprovação.','success');
+  switchLoginTab('login');
+}
+
+function tipoEmoji(tipo){
+  const map={Restaurante:'🍽️',Lanchonete:'🥪',Pizzaria:'🍕',Padaria:'🥖',Sorveteria:'🍦','Hotel / Pousada com Refeição':'🏨','Mercado / Mercearia':'🛒','Agricultor Familiar / Associação':'🥬',Feirante:'🏪','Condutor de Turismo de Pesca':'🎣',Borracharia:'🔧'};
+  return map[tipo]||'🏪';
+}
+
+function doSupplierLogout(){ currentSupplier=null; goScreen('welcome'); }
+
+// ─── SUPPLIER DASHBOARD RENDER ───
+function renderSupplierDashboard(){
+  if(!currentSupplier){ goScreen('supplier-login'); return; }
+  const s = currentSupplier;
+  document.getElementById('sup-avatar').textContent = s.emoji;
+  document.getElementById('sup-store-name').textContent = s.nome;
+  document.getElementById('sup-store-meta').textContent = `${s.tipo} • ${s.status==='active'?'✅ Ativo':'⏳ Aguardando aprovação'}`;
+  supTab('visao-geral', document.querySelector('.sup-nav-btn'));
+}
+
+function supTab(tab, btn){
+  document.querySelectorAll('.sup-nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const s = currentSupplier;
+  const el = document.getElementById('sup-content');
+  if(tab==='visao-geral'){
+    const reviews = DB.reviews[s.id]||[];
+    const avgR = reviews.length ? (reviews.reduce((a,r)=>a+r.stars,0)/reviews.length).toFixed(1) : s.rating;
+    el.innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">👁️</div><div class="stat-value">${s.acessos}</div><div class="stat-label">Acessos</div></div>
+      <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-value">${s.pedidos}</div><div class="stat-label">Pedidos</div></div>
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-value">${avgR>0?avgR:'–'}</div><div class="stat-label">Avaliação</div></div>
+      <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-value">${reviews.length+s.reviews}</div><div class="stat-label">Avaliações</div></div>
+    </div>
+    <div style="padding:0 20px 20px;">
+      <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;">
+        <div style="font-size:15px;font-weight:800;color:var(--dark);margin-bottom:12px;">📋 Informações da Loja</div>
+        <div class="info-row"><span class="info-icon">📍</span><div class="info-content"><div class="info-label">Endereço</div><div class="info-value">${s.endereco}</div></div></div>
+        <div class="info-row"><span class="info-icon">🕐</span><div class="info-content"><div class="info-label">Horário</div><div class="info-value">${s.horario}</div></div></div>
+        <div class="info-row"><span class="info-icon">💳</span><div class="info-content"><div class="info-label">Pagamentos</div><div class="info-value">${s.pagamentos.join(' • ')}</div></div></div>
+        <div class="info-row"><span class="info-icon">📱</span><div class="info-content"><div class="info-label">WhatsApp</div><div class="info-value">${formatPhone(s.whatsapp)}</div></div></div>
+      </div>
+      <button class="btn btn-outline btn-block" onclick="openWhatsApp('${s.whatsapp}','${s.nome}')">💬 Testar meu WhatsApp</button>
+    </div>`;
+  }
+  if(tab==='produtos'){
+    el.innerHTML=`
+    <div style="padding:20px;">
+      <button class="btn btn-primary btn-block" onclick="openProductModal(null)" style="margin-bottom:16px;">➕ Adicionar Produto</button>
+      <div id="products-list">
+        ${renderProductsList(s)}
+      </div>
+    </div>`;
+  }
+  if(tab==='pedidos'){
+    el.innerHTML=`
+    <div style="padding:20px;">
+      <div style="background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);text-align:center;">
+        <div style="font-size:40px;margin-bottom:12px;">📱</div>
+        <div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:8px;">Pedidos via WhatsApp</div>
+        <div style="font-size:14px;color:var(--gray);line-height:1.5;margin-bottom:16px;">Seus pedidos chegam diretamente pelo WhatsApp cadastrado. Quando um cliente toca em "Fazer Pedido", ele é redirecionado para sua conversa.</div>
+        <button class="btn btn-whatsapp btn-block" onclick="openWhatsApp('${s.whatsapp}','${s.nome}')">💬 Abrir WhatsApp Business</button>
+      </div>
+    </div>`;
+  }
+  if(tab==='perfil-loja'){
+    el.innerHTML=`
+    <div style="padding:20px;">
+      <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px;">
+        <div style="font-size:15px;font-weight:800;margin-bottom:12px;">🖼️ Foto da Loja</div>
+        <div class="upload-area" onclick="document.getElementById('sup-foto-input').click()">
+          ${s.foto?`<img src="${s.foto}" style="width:100%;height:120px;object-fit:cover;border-radius:10px;">`:`<div class="upload-icon">📷</div><p>Toque para alterar foto</p>`}
+        </div>
+        <input type="file" id="sup-foto-input" accept="image/*" style="display:none;" onchange="updateStorePhoto(this)">
+      </div>
+      <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);">
+        <div style="font-size:15px;font-weight:800;margin-bottom:12px;">⚙️ Editar Loja</div>
+        <div class="form-group"><label class="form-label">Nome da Loja</label><input class="form-input" value="${s.nome}" id="edit-nome"></div>
+        <div class="form-group"><label class="form-label">Descrição</label><textarea class="form-textarea" id="edit-desc">${s.descricao||''}</textarea></div>
+        <div class="form-group"><label class="form-label">Horário</label><input class="form-input" value="${s.horario}" id="edit-horario"></div>
+        <button class="btn btn-primary btn-block" onclick="saveStoreEdit()">💾 Salvar Alterações</button>
+      </div>
+    </div>`;
+  }
+}
+
+function renderProductsList(s){
+  if(!s.produtos.length) return `<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-title">Nenhum produto</div><div class="empty-sub">Adicione produtos para exibi-los no seu perfil</div></div>`;
+  return s.produtos.map(p=>`
+  <div class="product-manage-card">
+    <div class="product-manage-img">${p.foto?`<img src="${p.foto}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`:p.emoji||'🍽️'}</div>
+    <div class="product-manage-info">
+      <div class="product-manage-name">${p.nome}</div>
+      <div class="product-manage-price">R$ ${Number(p.preco).toFixed(2).replace('.',',')}</div>
+      <div style="font-size:11px;color:var(--gray);">${p.cat}</div>
+    </div>
+    <div class="product-manage-actions">
+      <button class="icon-btn icon-btn-edit" onclick="openProductModal(${p.id})">✏️</button>
+      <button class="icon-btn icon-btn-del" onclick="deleteProduct(${p.id})">🗑️</button>
+    </div>
+  </div>`).join('');
+}
+
+function openProductModal(prodId){
+  editingProductId = prodId;
+  document.getElementById('product-modal-title').textContent = prodId ? '✏️ Editar Produto' : '➕ Novo Produto';
+  if(prodId){
+    const p = currentSupplier.produtos.find(x=>x.id===prodId);
+    if(p){
+      document.getElementById('prod-nome').value=p.nome;
+      document.getElementById('prod-preco').value=p.preco;
+      document.getElementById('prod-cat').value=p.cat;
+      document.getElementById('prod-desc').value=p.desc||'';
+      if(p.foto){ document.getElementById('prod-foto-preview').src=p.foto; document.getElementById('prod-foto-preview').style.display='block'; }
+    }
+  } else {
+    document.getElementById('prod-nome').value='';
+    document.getElementById('prod-preco').value='';
+    document.getElementById('prod-desc').value='';
+    document.getElementById('prod-foto-preview').style.display='none';
+  }
+  document.getElementById('product-overlay').classList.remove('hidden');
+}
+
+function closeProductModal(){ document.getElementById('product-overlay').classList.add('hidden'); }
+
+function previewProdImage(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{const img=document.getElementById('prod-foto-preview');img.src=e.target.result;img.style.display='block';};r.readAsDataURL(f);
+}
+
+function saveProduct(){
+  const nome = document.getElementById('prod-nome').value;
+  const preco = parseFloat(document.getElementById('prod-preco').value);
+  if(!nome||!preco){ showToast('❌ Preencha nome e preço','error'); return; }
+  const foto = document.getElementById('prod-foto-preview').style.display!=='none'?document.getElementById('prod-foto-preview').src:null;
+  if(editingProductId){
+    const p = currentSupplier.produtos.find(x=>x.id===editingProductId);
+    if(p){p.nome=nome;p.preco=preco;p.cat=document.getElementById('prod-cat').value;p.desc=document.getElementById('prod-desc').value;if(foto)p.foto=foto;}
+  } else {
+    DB.nextProdId++;
+    currentSupplier.produtos.push({id:DB.nextProdId,nome,preco,cat:document.getElementById('prod-cat').value,desc:document.getElementById('prod-desc').value,foto,emoji:'🍽️'});
+  }
+  closeProductModal();
+  showToast('✅ Produto salvo!','success');
+  document.getElementById('products-list').innerHTML = renderProductsList(currentSupplier);
+}
+
+function deleteProduct(id){
+  currentSupplier.produtos = currentSupplier.produtos.filter(p=>p.id!==id);
+  showToast('🗑️ Produto removido');
+  document.getElementById('products-list').innerHTML = renderProductsList(currentSupplier);
+}
+
+function updateStorePhoto(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{currentSupplier.foto=e.target.result;showToast('✅ Foto atualizada!','success');supTab('perfil-loja',null);};r.readAsDataURL(f);
+}
+
+function saveStoreEdit(){
+  currentSupplier.nome = document.getElementById('edit-nome').value || currentSupplier.nome;
+  currentSupplier.descricao = document.getElementById('edit-desc').value;
+  currentSupplier.horario = document.getElementById('edit-horario').value || currentSupplier.horario;
+  showToast('✅ Loja atualizada!','success');
+  document.getElementById('sup-store-name').textContent = currentSupplier.nome;
+}
+
+// ════════════════════════════════════════════
+//  ADMIN
+// ════════════════════════════════════════════
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'PEDEAQUI2024';
+
+function doAdminLogin(){
+  const u=document.getElementById('admin-user').value;
+  const p=document.getElementById('admin-pass').value;
+  if(u===ADMIN_USER&&p===ADMIN_PASS){ goScreen('admin-dashboard'); }
+  else { showToast('❌ Credenciais inválidas','error'); }
+}
+
+function doAdminLogout(){ goScreen('welcome'); }
+
+function adminTab(tab, el){
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  activeAdminTab = tab;
+  const cont = document.getElementById('admin-content');
+  if(tab==='dashboard') renderAdminHome(cont);
+  if(tab==='lojas') renderAdminLojas(cont);
+  if(tab==='relatorios') renderAdminReports(cont);
+  if(tab==='config') renderAdminConfig(cont);
+}
+
+function renderAdminDashboard(){
+  adminTab('dashboard', null);
+  updateAppLogo();
+}
+
+function renderAdminHome(el){
+  const total = DB.stores.length;
+  const active = DB.stores.filter(s=>s.status==='active').length;
+  const pending = DB.stores.filter(s=>s.status==='pending').length;
+  const banners = DB.banners.filter(b=>b.ativo).length;
+  el.innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🏪</div><div class="stat-value">${total}</div><div class="stat-label">Total de Lojas</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value">${active}</div><div class="stat-label">Ativas</div></div>
+    <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-value">${pending}</div><div class="stat-label">Aguardando</div></div>
+    <div class="stat-card"><div class="stat-icon">🎉</div><div class="stat-value">${banners}</div><div class="stat-label">Campanhas</div></div>
+  </div>
+  <div style="padding:0 20px 20px;">
+    ${pending>0?`
+    <div style="background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid #FFCC02;">
+      <div style="font-size:15px;font-weight:800;color:#E65100;margin-bottom:8px;">⚠️ ${pending} loja(s) aguardando aprovação</div>
+      <button class="btn btn-primary btn-sm" onclick="adminTab('lojas',document.querySelectorAll('.tabs .tab')[1])">Ver Pendentes →</button>
+    </div>`:''}
+    <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;">
+      <div style="font-size:15px;font-weight:800;margin-bottom:12px;">📊 Acessos por Loja (Top 5)</div>
+      ${DB.stores.filter(s=>s.status==='active').sort((a,b)=>b.acessos-a.acessos).slice(0,5).map((s,i)=>`
+      <div class="report-row">
+        <div class="report-rank">${i+1}</div>
+        <div class="report-bar-wrap">
+          <div class="report-bar-label">${s.nome}</div>
+          <div class="report-bar"><div class="report-bar-fill" style="width:${Math.round((s.acessos/300)*100)}%;"></div></div>
+        </div>
+        <div class="report-val">${s.acessos}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderAdminLojas(el){
+  const pending = DB.stores.filter(s=>s.status==='pending');
+  const active = DB.stores.filter(s=>s.status==='active');
+  const rejected = DB.stores.filter(s=>s.status==='rejected');
+  el.innerHTML=`
+  <div style="padding:20px;">
+    ${pending.length?`<div style="font-size:15px;font-weight:800;color:var(--dark);margin-bottom:12px;">⏳ Aguardando Aprovação (${pending.length})</div>
+    ${pending.map(s=>adminStoreItem(s)).join('')}`:''}
+    <div style="font-size:15px;font-weight:800;color:var(--dark);margin:16px 0 12px;">✅ Lojas Ativas (${active.length})</div>
+    ${active.map(s=>adminStoreItem(s)).join('')}
+    ${rejected.length?`<div style="font-size:15px;font-weight:800;color:var(--dark);margin:16px 0 12px;">🚫 Recusadas (${rejected.length})</div>${rejected.map(s=>adminStoreItem(s)).join('')}`:''}
+  </div>`;
+}
+
+function adminStoreItem(s){
+  const badge = s.status==='active'?'badge-active':s.status==='pending'?'badge-pending':'badge-rejected';
+  const label = s.status==='active'?'Ativa':s.status==='pending'?'Pendente':'Recusada';
+  return `
+  <div class="admin-store-item">
+    <div class="admin-store-thumb">${s.foto?`<img src="${s.foto}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`:s.emoji}</div>
+    <div class="admin-store-info">
+      <div class="admin-store-name">${s.nome}</div>
+      <div class="admin-store-meta">${s.tipo} • ${s.endereco.split(',')[0]}</div>
+      <div class="admin-store-actions">
+        <span class="badge ${badge}">${label}</span>
+        <button class="btn btn-sm" style="padding:4px 10px;font-size:11px;background:var(--gray4);color:var(--dark);" onclick="openAdminStoreModal(${s.id})">Ver Detalhes</button>
+        ${s.status==='pending'?`<button class="btn btn-success btn-sm" style="padding:4px 10px;font-size:11px;" onclick="approveStore(${s.id})">✅</button><button class="btn btn-danger btn-sm" style="padding:4px 10px;font-size:11px;" onclick="rejectStore(${s.id})">🚫</button>`:''}
+        ${s.status==='active'?`<button class="btn btn-danger btn-sm" style="padding:4px 10px;font-size:11px;" onclick="deactivateStore(${s.id})">Desativar</button>`:''}
+        ${s.status==='rejected'?`<button class="btn btn-success btn-sm" style="padding:4px 10px;font-size:11px;" onclick="approveStore(${s.id})">Reativar</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function approveStore(id){
+  const s=DB.stores.find(x=>x.id===id);if(!s)return;
+  s.status='active';showToast(`✅ ${s.nome} aprovada!`,'success');
+  renderAdminLojas(document.getElementById('admin-content'));
+}
+function rejectStore(id){
+  const s=DB.stores.find(x=>x.id===id);if(!s)return;
+  s.status='rejected';showToast(`🚫 ${s.nome} recusada`);
+  renderAdminLojas(document.getElementById('admin-content'));
+}
+function deactivateStore(id){
+  const s=DB.stores.find(x=>x.id===id);if(!s)return;
+  s.status='rejected';showToast(`⏸️ ${s.nome} desativada`);
+  renderAdminLojas(document.getElementById('admin-content'));
+}
+
+function openAdminStoreModal(id){
+  const s=DB.stores.find(x=>x.id===id);if(!s)return;
+  document.getElementById('asm-title').textContent=s.nome;
+  document.getElementById('asm-body').innerHTML=`
+  <div style="font-size:12px;color:var(--gray2);font-weight:700;margin-bottom:6px;">${s.tipo} • <span class="badge ${s.status==='active'?'badge-active':s.status==='pending'?'badge-pending':'badge-rejected'}">${s.status}</span></div>
+  <div class="info-row"><span class="info-icon">📍</span><div class="info-content"><div class="info-label">Endereço</div><div class="info-value">${s.endereco}</div></div></div>
+  <div class="info-row"><span class="info-icon">📱</span><div class="info-content"><div class="info-label">WhatsApp</div><div class="info-value">${formatPhone(s.whatsapp)}</div></div></div>
+  <div class="info-row"><span class="info-icon">🕐</span><div class="info-content"><div class="info-label">Horário</div><div class="info-value">${s.horario}</div></div></div>
+  <div class="info-row"><span class="info-icon">💳</span><div class="info-content"><div class="info-label">Pagamentos</div><div class="info-value">${s.pagamentos.join(', ')}</div></div></div>
+  <div class="info-row"><span class="info-icon">📊</span><div class="info-content"><div class="info-label">Estatísticas</div><div class="info-value">👁️ ${s.acessos} acessos • 📦 ${s.pedidos} pedidos • ⭐ ${s.rating}</div></div></div>
+  ${s.descricao?`<div class="info-row"><span class="info-icon">ℹ️</span><div class="info-content"><div class="info-label">Descrição</div><div class="info-value">${s.descricao}</div></div></div>`:''}
+  `;
+  document.getElementById('asm-actions').innerHTML=`
+  <button class="btn btn-secondary" style="flex:1;" onclick="closeAdminStoreModal()">Fechar</button>
+  ${s.status==='pending'?`<button class="btn btn-success" style="flex:1;" onclick="approveStore(${id});closeAdminStoreModal()">✅ Aprovar</button>`:''}
+  `;
+  document.getElementById('admin-store-modal').classList.remove('hidden');
+}
+function closeAdminStoreModal(){ document.getElementById('admin-store-modal').classList.add('hidden'); }
+
+function renderAdminReports(el){
+  const active = DB.stores.filter(s=>s.status==='active');
+  const sorted_access = [...active].sort((a,b)=>b.acessos-a.acessos);
+  const sorted_orders = [...active].sort((a,b)=>b.pedidos-a.pedidos);
+  const sorted_low = [...active].sort((a,b)=>a.produtos.length-b.produtos.length);
+  el.innerHTML=`
+  <div style="padding:20px;">
+    <div class="report-card">
+      <h4>👁️ Mais Acessados</h4>
+      ${sorted_access.slice(0,5).map((s,i)=>`
+      <div class="report-row">
+        <div class="report-rank">${i+1}</div>
+        <div class="report-bar-wrap">
+          <div class="report-bar-label">${s.nome}</div>
+          <div class="report-bar"><div class="report-bar-fill" style="width:${Math.max(10,Math.round((s.acessos/(sorted_access[0].acessos||1))*100))}%;"></div></div>
+        </div>
+        <div class="report-val">${s.acessos}</div>
+      </div>`).join('')}
+    </div>
+    <div class="report-card">
+      <h4>📦 Fornecedores Mais Ativos (Pedidos)</h4>
+      ${sorted_orders.slice(0,5).map((s,i)=>`
+      <div class="report-row">
+        <div class="report-rank" style="background:var(--success);">${i+1}</div>
+        <div class="report-bar-wrap">
+          <div class="report-bar-label">${s.nome}</div>
+          <div class="report-bar"><div class="report-bar-fill" style="width:${Math.max(10,Math.round((s.pedidos/(sorted_orders[0].pedidos||1))*100))}%;background:linear-gradient(90deg,var(--success),#81C784);"></div></div>
+        </div>
+        <div class="report-val">${s.pedidos}</div>
+      </div>`).join('')}
+    </div>
+    <div class="report-card">
+      <h4>⚠️ Pouca Oferta (menos produtos)</h4>
+      ${sorted_low.slice(0,5).map((s,i)=>`
+      <div class="report-row">
+        <div class="report-rank" style="background:var(--secondary-dark);">${i+1}</div>
+        <div class="report-bar-wrap">
+          <div class="report-bar-label">${s.nome}</div>
+          <div class="report-bar"><div class="report-bar-fill" style="width:${Math.max(5,Math.round((s.produtos.length/10)*100))}%;background:linear-gradient(90deg,var(--secondary),#FFCA28);"></div></div>
+        </div>
+        <div class="report-val">${s.produtos.length} prod.</div>
+      </div>`).join('')}
+    </div>
+    <div class="report-card">
+      <h4>📊 Resumo Geral</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:var(--gray4);border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--primary);">${active.length}</div>
+          <div style="font-size:12px;color:var(--gray);">Lojas Ativas</div>
+        </div>
+        <div style="background:var(--gray4);border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--success);">${active.reduce((a,s)=>a+s.pedidos,0)}</div>
+          <div style="font-size:12px;color:var(--gray);">Total Pedidos</div>
+        </div>
+        <div style="background:var(--gray4);border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--info);">${active.reduce((a,s)=>a+s.acessos,0)}</div>
+          <div style="font-size:12px;color:var(--gray);">Total Acessos</div>
+        </div>
+        <div style="background:var(--gray4);border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:22px;font-weight:900;color:var(--secondary-dark);">${active.reduce((a,s)=>a+s.produtos.length,0)}</div>
+          <div style="font-size:12px;color:var(--gray);">Total Produtos</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-block" onclick="showToast('📊 Relatório exportado como PDF!')">📥 Exportar Relatório PDF</button>
+  </div>`;
+}
+
+function renderAdminConfig(el){
+  el.innerHTML=`
+  <div style="padding:20px;">
+    <!-- Logo do app -->
+    <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px;">
+      <div style="font-size:15px;font-weight:800;margin-bottom:12px;">🖼️ Logo do Aplicativo</div>
+      <div style="font-size:13px;color:var(--gray);margin-bottom:12px;">Esta imagem ficará fixada no cabeçalho do app como logo.</div>
+      <div class="upload-area" onclick="document.getElementById('logo-upload').click()">
+        <div id="logo-preview-admin">
+          ${DB.appLogo?`<img src="${DB.appLogo}" style="width:80px;height:80px;object-fit:cover;border-radius:16px;">`:`<div class="upload-icon">🖼️</div><p>Upload da Logo</p><small>JPG, PNG recomendado 200x200px</small>`}
+        </div>
+      </div>
+      <input type="file" id="logo-upload" accept="image/*" style="display:none;" onchange="uploadAppLogo(this)">
+    </div>
+    <!-- Banners -->
+    <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-size:15px;font-weight:800;">🎉 Banners / Campanhas</div>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('banner-add-overlay').classList.remove('hidden')">+ Novo</button>
+      </div>
+      <div id="banners-list">
+        ${DB.banners.map(b=>`
+        <div style="background:var(--gray4);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:800;color:var(--dark);">${b.titulo}</div>
+            <div style="font-size:12px;color:var(--gray);margin-top:2px;">${b.texto.substring(0,60)}...</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="icon-btn ${b.ativo?'icon-btn-edit':'icon-btn-del'}" onclick="toggleBanner(${b.id})">${b.ativo?'✅':'❌'}</button>
+            <button class="icon-btn icon-btn-del" onclick="deleteBanner(${b.id})">🗑️</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <!-- Admin Info -->
+    <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);">
+      <div style="font-size:15px;font-weight:800;margin-bottom:12px;">🔐 Acesso Admin</div>
+      <div style="font-size:13px;color:var(--gray);margin-bottom:8px;">Usuário: <strong>admin</strong></div>
+      <div style="font-size:13px;color:var(--gray);">Para alterar a senha, entre em contato com o desenvolvedor do sistema.</div>
+    </div>
+  </div>`;
+}
+
+function uploadAppLogo(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    DB.appLogo=e.target.result;
+    updateAppLogo();
+    document.getElementById('logo-preview-admin').innerHTML=`<img src="${DB.appLogo}" style="width:80px;height:80px;object-fit:cover;border-radius:16px;">`;
+    showToast('✅ Logo atualizada!','success');
+  };
+  r.readAsDataURL(f);
+}
+
+function updateAppLogo(){
+  if(!DB.appLogo) return;
+  const homeLogoEl = document.getElementById('home-logo');
+  if(homeLogoEl) homeLogoEl.innerHTML=`<img src="${DB.appLogo}" style="width:36px;height:36px;object-fit:cover;border-radius:10px;">`;
+  const appLogoEl = document.getElementById('app-logo-img');
+  if(appLogoEl) appLogoEl.innerHTML=`<img src="${DB.appLogo}" style="width:86px;height:86px;object-fit:cover;border-radius:24px;">`;
+  const adminLogoEl = document.getElementById('admin-logo-display');
+  if(adminLogoEl) adminLogoEl.innerHTML=`<img src="${DB.appLogo}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`;
+}
+
+function toggleBanner(id){
+  const b=DB.banners.find(x=>x.id===id);if(!b)return;
+  b.ativo=!b.ativo;showToast(b.ativo?'✅ Banner ativado':'⏸️ Banner desativado');
+  renderAdminConfig(document.getElementById('admin-content'));
+}
+
+function deleteBanner(id){
+  DB.banners=DB.banners.filter(b=>b.id!==id);
+  showToast('🗑️ Banner removido');
+  renderAdminConfig(document.getElementById('admin-content'));
+}
+
+function closeBannerModal(){ document.getElementById('banner-add-overlay').classList.add('hidden'); }
+
+function previewBannerImage(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{const img=document.getElementById('banner-foto-preview');img.src=e.target.result;img.style.display='block';};r.readAsDataURL(f);
+}
+
+function saveBanner(){
+  const titulo=document.getElementById('banner-title-input').value;
+  const texto=document.getElementById('banner-text-input').value;
+  if(!titulo||!texto){showToast('❌ Preencha título e texto','error');return;}
+  const foto=document.getElementById('banner-foto-preview').style.display!=='none'?document.getElementById('banner-foto-preview').src:null;
+  DB.nextBannerId++;
+  DB.banners.push({id:DB.nextBannerId,titulo,texto,foto,ativo:true});
+  closeBannerModal();
+  showToast('🚀 Campanha publicada!','success');
+  renderAdminConfig(document.getElementById('admin-content'));
+}
+
+// ════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════
+function showToast(msg, type=''){
+  const existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  const t=document.createElement('div');
+  t.className='toast'+(type?' '+type:'');
+  t.textContent=msg;
+  document.getElementById('app').appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+
+// ════════════════════════════════════════════
+//  CLOCK
+// ════════════════════════════════════════════
+function updateClock(){
+  const now=new Date();
+  const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  document.querySelectorAll('.status-time').forEach(el=>el.textContent=t);
+}
+setInterval(updateClock,10000);
+updateClock();
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+setTimeout(()=>{
+  goScreen('welcome',false);
+},2200);
+</script>
+</body>
+</html>
